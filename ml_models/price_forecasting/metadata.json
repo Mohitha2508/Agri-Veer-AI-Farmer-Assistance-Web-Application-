@@ -1,0 +1,1155 @@
+{
+  "model_name": "XGBoost",
+  "version": "202611281309",
+  "trained_at": "2026-11-28T13:09:02.360784+00:00",
+  "target": "next-week log return of weekly median modal price (Rs/quintal); forecasts are recursive",
+  "selection_metric": "mean validation MAE (Rs/quintal) of recursive forecasts over horizons 1-12 weeks",
+  "selected_beats_naive_on_validation": true,
+  "split": {
+    "train_end_exclusive": "2023-01-02",
+    "valid_end_exclusive": "2024-07-01",
+    "rows": {
+      "train": 32165,
+      "valid": 3682,
+      "test": 4097
+    }
+  },
+  "comparison": {
+    "NaiveNoChange": {
+      "valid": {
+        "mae": 152.507,
+        "rmse": 299.755,
+        "n": 3682,
+        "mape_pct": 8.689
+      },
+      "valid_multi_horizon_mae": 347.724
+    },
+    "LinearRegression": {
+      "valid": {
+        "mae": 155.787,
+        "rmse": 297.91,
+        "n": 3682,
+        "mape_pct": 8.812
+      },
+      "fit_seconds": 1.1,
+      "valid_multi_horizon_mae": 318.661,
+      "valid_mae_by_horizon": [
+        160.62,
+        218.04,
+        258.58,
+        287.4,
+        316.66,
+        336.14,
+        352.84,
+        362.82,
+        373.65,
+        375.48,
+        387.21,
+        394.49
+      ]
+    },
+    "RandomForest": {
+      "valid": {
+        "mae": 154.421,
+        "rmse": 289.972,
+        "n": 3682,
+        "mape_pct": 8.773
+      },
+      "fit_seconds": 10.6,
+      "valid_multi_horizon_mae": 292.209,
+      "valid_mae_by_horizon": [
+        160.67,
+        210.26,
+        245.8,
+        268.28,
+        291.02,
+        305.3,
+        317.78,
+        329.11,
+        339.25,
+        338.75,
+        348.44,
+        351.84
+      ]
+    },
+    "XGBoost": {
+      "valid": {
+        "mae": 152.862,
+        "rmse": 285.704,
+        "n": 3682,
+        "mape_pct": 8.697
+      },
+      "fit_seconds": 0.4,
+      "valid_multi_horizon_mae": 291.064,
+      "valid_mae_by_horizon": [
+        158.4,
+        208.7,
+        243.91,
+        267.46,
+        288.01,
+        302.72,
+        312.38,
+        325.57,
+        336.67,
+        339.31,
+        351.39,
+        358.26
+      ]
+    },
+    "LSTM": {
+      "valid": {
+        "mae": 153.006,
+        "rmse": 298.807,
+        "n": 3682,
+        "mape_pct": 8.714
+      },
+      "best_epoch": 2,
+      "fit_seconds": 9.6,
+      "valid_multi_horizon_mae": 339.146,
+      "valid_mae_by_horizon": [
+        159.92,
+        217.72,
+        265.64,
+        296.29,
+        329.17,
+        354.45,
+        374.13,
+        387.05,
+        404.57,
+        412.98,
+        427.54,
+        440.27
+      ]
+    }
+  },
+  "test_one_step": {
+    "mae": 152.351,
+    "rmse": 287.895,
+    "n": 4097,
+    "mape_pct": 7.052
+  },
+  "test_one_step_naive": {
+    "mae": 150.531,
+    "rmse": 296.716,
+    "n": 4097,
+    "mape_pct": 6.909
+  },
+  "test_per_commodity": {
+    "Arhar (Tur)": {
+      "model": {
+        "mae": 622.798,
+        "rmse": 758.849,
+        "n": 15,
+        "mape_pct": 6.815
+      },
+      "naive": {
+        "mae": 666.99,
+        "rmse": 810.228,
+        "n": 15,
+        "mape_pct": 7.225
+      }
+    },
+    "Bengal Gram": {
+      "model": {
+        "mae": 335.597,
+        "rmse": 583.711,
+        "n": 112,
+        "mape_pct": 6.636
+      },
+      "naive": {
+        "mae": 338.79,
+        "rmse": 615.855,
+        "n": 112,
+        "mape_pct": 6.603
+      }
+    },
+    "Brinjal": {
+      "model": {
+        "mae": 391.539,
+        "rmse": 517.21,
+        "n": 87,
+        "mape_pct": 22.049
+      },
+      "naive": {
+        "mae": 418.966,
+        "rmse": 561.581,
+        "n": 87,
+        "mape_pct": 23.261
+      }
+    },
+    "Cabbage": {
+      "model": {
+        "mae": 321.297,
+        "rmse": 459.093,
+        "n": 86,
+        "mape_pct": 17.358
+      },
+      "naive": {
+        "mae": 338.533,
+        "rmse": 492.566,
+        "n": 86,
+        "mape_pct": 18.202
+      }
+    },
+    "Maize": {
+      "model": {
+        "mae": 58.696,
+        "rmse": 89.631,
+        "n": 171,
+        "mape_pct": 3.071
+      },
+      "naive": {
+        "mae": 57.082,
+        "rmse": 91.145,
+        "n": 171,
+        "mape_pct": 2.963
+      }
+    },
+    "Mustard": {
+      "model": {
+        "mae": 135.655,
+        "rmse": 188.798,
+        "n": 75,
+        "mape_pct": 2.447
+      },
+      "naive": {
+        "mae": 132.919,
+        "rmse": 193.281,
+        "n": 75,
+        "mape_pct": 2.394
+      }
+    },
+    "Onion": {
+      "model": {
+        "mae": 203.49,
+        "rmse": 292.761,
+        "n": 397,
+        "mape_pct": 10.372
+      },
+      "naive": {
+        "mae": 201.121,
+        "rmse": 298.302,
+        "n": 397,
+        "mape_pct": 9.983
+      }
+    },
+    "Paddy": {
+      "model": {
+        "mae": 70.58,
+        "rmse": 114.303,
+        "n": 1939,
+        "mape_pct": 3.588
+      },
+      "naive": {
+        "mae": 66.656,
+        "rmse": 120.538,
+        "n": 1939,
+        "mape_pct": 3.368
+      }
+    },
+    "Potato": {
+      "model": {
+        "mae": 159.472,
+        "rmse": 231.939,
+        "n": 397,
+        "mape_pct": 8.238
+      },
+      "naive": {
+        "mae": 158.47,
+        "rmse": 243.571,
+        "n": 397,
+        "mape_pct": 7.981
+      }
+    },
+    "Soyabean": {
+      "model": {
+        "mae": 122.775,
+        "rmse": 205.401,
+        "n": 242,
+        "mape_pct": 2.856
+      },
+      "naive": {
+        "mae": 117.295,
+        "rmse": 208.565,
+        "n": 242,
+        "mape_pct": 2.731
+      }
+    },
+    "Tomato": {
+      "model": {
+        "mae": 433.161,
+        "rmse": 611.831,
+        "n": 378,
+        "mape_pct": 21.077
+      },
+      "naive": {
+        "mae": 426.911,
+        "rmse": 612.533,
+        "n": 378,
+        "mape_pct": 20.9
+      }
+    },
+    "Wheat": {
+      "model": {
+        "mae": 105.792,
+        "rmse": 274.345,
+        "n": 198,
+        "mape_pct": 4.655
+      },
+      "naive": {
+        "mae": 109.701,
+        "rmse": 288.216,
+        "n": 198,
+        "mape_pct": 4.851
+      }
+    }
+  },
+  "test_by_horizon": {
+    "1": {
+      "model": {
+        "mae": 151.205,
+        "rmse": 288.714,
+        "n": 1982,
+        "mape_pct": 7.023
+      },
+      "naive": {
+        "mae": 151.405,
+        "rmse": 301.873,
+        "n": 1982,
+        "mape_pct": 7.038
+      },
+      "interval_80_coverage": 0.869
+    },
+    "2": {
+      "model": {
+        "mae": 191.913,
+        "rmse": 341.431,
+        "n": 1994,
+        "mape_pct": 9.114
+      },
+      "naive": {
+        "mae": 195.494,
+        "rmse": 363.957,
+        "n": 1994,
+        "mape_pct": 9.287
+      },
+      "interval_80_coverage": 0.858
+    },
+    "3": {
+      "model": {
+        "mae": 229.302,
+        "rmse": 406.866,
+        "n": 1932,
+        "mape_pct": 10.976
+      },
+      "naive": {
+        "mae": 241.536,
+        "rmse": 452.202,
+        "n": 1932,
+        "mape_pct": 11.614
+      },
+      "interval_80_coverage": 0.86
+    },
+    "4": {
+      "model": {
+        "mae": 253.548,
+        "rmse": 431.988,
+        "n": 1907,
+        "mape_pct": 12.518
+      },
+      "naive": {
+        "mae": 267.672,
+        "rmse": 479.972,
+        "n": 1907,
+        "mape_pct": 13.384
+      },
+      "interval_80_coverage": 0.858
+    },
+    "5": {
+      "model": {
+        "mae": 280.138,
+        "rmse": 473.233,
+        "n": 1850,
+        "mape_pct": 13.763
+      },
+      "naive": {
+        "mae": 303.212,
+        "rmse": 546.633,
+        "n": 1850,
+        "mape_pct": 15.138
+      },
+      "interval_80_coverage": 0.847
+    },
+    "6": {
+      "model": {
+        "mae": 290.745,
+        "rmse": 475.943,
+        "n": 1831,
+        "mape_pct": 14.926
+      },
+      "naive": {
+        "mae": 322.896,
+        "rmse": 567.49,
+        "n": 1831,
+        "mape_pct": 17.164
+      },
+      "interval_80_coverage": 0.849
+    },
+    "7": {
+      "model": {
+        "mae": 306.229,
+        "rmse": 496.926,
+        "n": 1784,
+        "mape_pct": 15.609
+      },
+      "naive": {
+        "mae": 349.303,
+        "rmse": 613.039,
+        "n": 1784,
+        "mape_pct": 18.619
+      },
+      "interval_80_coverage": 0.848
+    },
+    "8": {
+      "model": {
+        "mae": 312.819,
+        "rmse": 491.613,
+        "n": 1771,
+        "mape_pct": 16.704
+      },
+      "naive": {
+        "mae": 365.511,
+        "rmse": 620.156,
+        "n": 1771,
+        "mape_pct": 20.623
+      },
+      "interval_80_coverage": 0.84
+    },
+    "9": {
+      "model": {
+        "mae": 326.166,
+        "rmse": 511.488,
+        "n": 1735,
+        "mape_pct": 17.038
+      },
+      "naive": {
+        "mae": 385.203,
+        "rmse": 653.441,
+        "n": 1735,
+        "mape_pct": 21.556
+      },
+      "interval_80_coverage": 0.837
+    },
+    "10": {
+      "model": {
+        "mae": 329.666,
+        "rmse": 504.453,
+        "n": 1726,
+        "mape_pct": 18.036
+      },
+      "naive": {
+        "mae": 396.773,
+        "rmse": 662.469,
+        "n": 1726,
+        "mape_pct": 23.827
+      },
+      "interval_80_coverage": 0.823
+    },
+    "11": {
+      "model": {
+        "mae": 343.735,
+        "rmse": 524.938,
+        "n": 1686,
+        "mape_pct": 18.391
+      },
+      "naive": {
+        "mae": 413.78,
+        "rmse": 689.6,
+        "n": 1686,
+        "mape_pct": 24.511
+      },
+      "interval_80_coverage": 0.823
+    },
+    "12": {
+      "model": {
+        "mae": 351.201,
+        "rmse": 526.413,
+        "n": 1675,
+        "mape_pct": 19.665
+      },
+      "naive": {
+        "mae": 425.134,
+        "rmse": 706.943,
+        "n": 1675,
+        "mape_pct": 27.511
+      },
+      "interval_80_coverage": 0.804
+    }
+  },
+  "interval": {
+    "type": "empirical 10th-90th percentile of validation log errors per horizon",
+    "q_lo": [
+      -0.1331080145558575,
+      -0.1620258279264404,
+      -0.1831440538967091,
+      -0.21536839542775235,
+      -0.2259987520441755,
+      -0.23784249477353261,
+      -0.23864841447182403,
+      -0.23019497696017,
+      -0.23946097138589204,
+      -0.22741986037690684,
+      -0.24267461093043147,
+      -0.21742746491678933
+    ],
+    "q_hi": [
+      0.16265003354615712,
+      0.18244376803088158,
+      0.21047800524970547,
+      0.2429291127198941,
+      0.23991076040195697,
+      0.2709208293793878,
+      0.2895373117193678,
+      0.28921148474896174,
+      0.31772301966069266,
+      0.31654042338015836,
+      0.34247224861832454,
+      0.34288235430957315
+    ]
+  },
+  "max_horizon_weeks": 12,
+  "features": [
+    "r_lag1",
+    "r_lag2",
+    "r_lag3",
+    "r_lag4",
+    "dev_ma4",
+    "dev_ma13",
+    "dev_ma52",
+    "vol13",
+    "yoy",
+    "has_yoy",
+    "woy_sin",
+    "woy_cos",
+    "season_kharif",
+    "season_rabi",
+    "season_zaid",
+    "com_Arhar (Tur)",
+    "com_Bengal Gram",
+    "com_Brinjal",
+    "com_Cabbage",
+    "com_Maize",
+    "com_Mustard",
+    "com_Onion",
+    "com_Paddy",
+    "com_Potato",
+    "com_Soyabean",
+    "com_Tomato",
+    "com_Wheat"
+  ],
+  "data": {
+    "source": "AGMARKNET (Govt. of India) daily mandi prices, five Chhattisgarh districts",
+    "raw_rows": 413433,
+    "rows_selected_commodities": 276960,
+    "rows_modal_outside_min_max": 22,
+    "rows_outliers_removed": 494,
+    "rows_clean": 271651,
+    "series_kept": 84,
+    "series_dropped_short": 145,
+    "weekly_rows": 68997,
+    "first_week": "2003-01-20",
+    "last_week": "2026-07-20",
+    "arrivals_available": false
+  },
+  "series": [
+    {
+      "commodity": "Arhar (Tur)",
+      "market": "Durg",
+      "first_week": "2011-11-21",
+      "last_week": "2024-06-17",
+      "observed_weeks": 222
+    },
+    {
+      "commodity": "Arhar (Tur)",
+      "market": "Gandai",
+      "first_week": "2015-03-16",
+      "last_week": "2023-02-27",
+      "observed_weeks": 136
+    },
+    {
+      "commodity": "Arhar (Tur)",
+      "market": "Rajnandgaon",
+      "first_week": "2003-01-20",
+      "last_week": "2024-10-21",
+      "observed_weeks": 872
+    },
+    {
+      "commodity": "Bengal Gram",
+      "market": "Khamhariya",
+      "first_week": "2013-03-11",
+      "last_week": "2021-05-10",
+      "observed_weeks": 179
+    },
+    {
+      "commodity": "Bengal Gram",
+      "market": "Kheragarh",
+      "first_week": "2016-03-14",
+      "last_week": "2026-04-13",
+      "observed_weeks": 141
+    },
+    {
+      "commodity": "Bengal Gram",
+      "market": "Raipur",
+      "first_week": "2018-07-02",
+      "last_week": "2026-07-13",
+      "observed_weeks": 156
+    },
+    {
+      "commodity": "Bengal Gram",
+      "market": "Rajnandgaon",
+      "first_week": "2017-07-17",
+      "last_week": "2026-07-20",
+      "observed_weeks": 428
+    },
+    {
+      "commodity": "Brinjal",
+      "market": "Durg",
+      "first_week": "2017-01-30",
+      "last_week": "2026-07-20",
+      "observed_weeks": 409
+    },
+    {
+      "commodity": "Brinjal",
+      "market": "Rajnandgaon",
+      "first_week": "2017-01-23",
+      "last_week": "2026-07-20",
+      "observed_weeks": 422
+    },
+    {
+      "commodity": "Brinjal",
+      "market": "Tiphra",
+      "first_week": "2020-12-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 212
+    },
+    {
+      "commodity": "Cabbage",
+      "market": "Durg",
+      "first_week": "2017-01-23",
+      "last_week": "2026-07-20",
+      "observed_weeks": 430
+    },
+    {
+      "commodity": "Cabbage",
+      "market": "Rajnandgaon",
+      "first_week": "2017-01-30",
+      "last_week": "2026-07-20",
+      "observed_weeks": 427
+    },
+    {
+      "commodity": "Cabbage",
+      "market": "Tiphra",
+      "first_week": "2020-12-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 210
+    },
+    {
+      "commodity": "Maize",
+      "market": "Bandhabazar",
+      "first_week": "2006-06-12",
+      "last_week": "2026-07-13",
+      "observed_weeks": 676
+    },
+    {
+      "commodity": "Maize",
+      "market": "Dongargaon",
+      "first_week": "2008-03-03",
+      "last_week": "2026-05-11",
+      "observed_weeks": 204
+    },
+    {
+      "commodity": "Maize",
+      "market": "Gharghoda",
+      "first_week": "2016-05-30",
+      "last_week": "2026-07-13",
+      "observed_weeks": 184
+    },
+    {
+      "commodity": "Maize",
+      "market": "Pendraroad",
+      "first_week": "2007-11-19",
+      "last_week": "2026-05-18",
+      "observed_weeks": 172
+    },
+    {
+      "commodity": "Maize",
+      "market": "Raigarh",
+      "first_week": "2013-10-21",
+      "last_week": "2026-07-20",
+      "observed_weeks": 150
+    },
+    {
+      "commodity": "Maize",
+      "market": "Rajnandgaon",
+      "first_week": "2003-02-03",
+      "last_week": "2026-07-13",
+      "observed_weeks": 657
+    },
+    {
+      "commodity": "Mustard",
+      "market": "Rajnandgaon",
+      "first_week": "2003-02-03",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1041
+    },
+    {
+      "commodity": "Onion",
+      "market": "Durg",
+      "first_week": "2015-11-16",
+      "last_week": "2026-07-20",
+      "observed_weeks": 550
+    },
+    {
+      "commodity": "Onion",
+      "market": "Raigarh",
+      "first_week": "2015-11-23",
+      "last_week": "2026-07-20",
+      "observed_weeks": 527
+    },
+    {
+      "commodity": "Onion",
+      "market": "Rajnandgaon",
+      "first_week": "2016-02-22",
+      "last_week": "2026-07-20",
+      "observed_weeks": 450
+    },
+    {
+      "commodity": "Onion",
+      "market": "Tiphra",
+      "first_week": "2015-11-30",
+      "last_week": "2026-07-20",
+      "observed_weeks": 528
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Abhanpur",
+      "first_week": "2006-08-07",
+      "last_week": "2026-07-20",
+      "observed_weeks": 898
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Arang",
+      "first_week": "2005-11-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 915
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Bandhabazar",
+      "first_week": "2006-05-29",
+      "last_week": "2026-07-06",
+      "observed_weeks": 912
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Baramkela",
+      "first_week": "2006-07-17",
+      "last_week": "2026-07-13",
+      "observed_weeks": 897
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Bazar Atriya",
+      "first_week": "2013-02-18",
+      "last_week": "2021-12-27",
+      "observed_weeks": 358
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Bilaspur",
+      "first_week": "2003-01-20",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1109
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Bilha",
+      "first_week": "2013-01-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 565
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Chhuria",
+      "first_week": "2006-07-17",
+      "last_week": "2026-07-20",
+      "observed_weeks": 491
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Dharamjaygarh",
+      "first_week": "2013-09-02",
+      "last_week": "2026-07-20",
+      "observed_weeks": 111
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Dongargaon",
+      "first_week": "2006-07-31",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1021
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Dongargarh",
+      "first_week": "2006-06-26",
+      "last_week": "2026-07-20",
+      "observed_weeks": 938
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Durg",
+      "first_week": "2003-03-31",
+      "last_week": "2026-06-29",
+      "observed_weeks": 854
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Gandai",
+      "first_week": "2006-08-28",
+      "last_week": "2026-07-13",
+      "observed_weeks": 797
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Gharghoda",
+      "first_week": "2006-01-16",
+      "last_week": "2026-07-20",
+      "observed_weeks": 955
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Jairamnagar",
+      "first_week": "2005-11-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 869
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Kedar",
+      "first_week": "2013-01-28",
+      "last_week": "2026-07-13",
+      "observed_weeks": 138
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Kharora",
+      "first_week": "2013-02-25",
+      "last_week": "2026-07-20",
+      "observed_weeks": 499
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Kharsiya",
+      "first_week": "2003-12-08",
+      "last_week": "2026-07-20",
+      "observed_weeks": 993
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Kheragarh",
+      "first_week": "2005-11-28",
+      "last_week": "2026-07-13",
+      "observed_weeks": 844
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Kota",
+      "first_week": "2006-06-05",
+      "last_week": "2026-07-20",
+      "observed_weeks": 779
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Navagaon",
+      "first_week": "2013-03-25",
+      "last_week": "2018-12-10",
+      "observed_weeks": 139
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Navapara",
+      "first_week": "2003-05-26",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1105
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Neora",
+      "first_week": "2003-03-10",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1042
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Pendraroad",
+      "first_week": "2006-07-03",
+      "last_week": "2026-07-13",
+      "observed_weeks": 883
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Raigarh",
+      "first_week": "2003-12-22",
+      "last_week": "2026-07-20",
+      "observed_weeks": 943
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Raipur",
+      "first_week": "2003-01-20",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1180
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Rajnandgaon",
+      "first_week": "2003-01-20",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1177
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Ratanpur",
+      "first_week": "2013-03-11",
+      "last_week": "2026-07-13",
+      "observed_weeks": 451
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Sakri",
+      "first_week": "2013-03-18",
+      "last_week": "2026-06-29",
+      "observed_weeks": 409
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Salihabhata",
+      "first_week": "2013-01-28",
+      "last_week": "2016-05-30",
+      "observed_weeks": 112
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Sarangarh",
+      "first_week": "2005-11-28",
+      "last_week": "2026-07-13",
+      "observed_weeks": 872
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Sariya",
+      "first_week": "2013-03-04",
+      "last_week": "2026-07-13",
+      "observed_weeks": 403
+    },
+    {
+      "commodity": "Paddy",
+      "market": "Takhatpur",
+      "first_week": "2006-05-29",
+      "last_week": "2026-07-13",
+      "observed_weeks": 900
+    },
+    {
+      "commodity": "Potato",
+      "market": "Durg",
+      "first_week": "2015-11-16",
+      "last_week": "2026-07-20",
+      "observed_weeks": 555
+    },
+    {
+      "commodity": "Potato",
+      "market": "Raigarh",
+      "first_week": "2015-11-23",
+      "last_week": "2026-07-20",
+      "observed_weeks": 544
+    },
+    {
+      "commodity": "Potato",
+      "market": "Rajnandgaon",
+      "first_week": "2016-02-22",
+      "last_week": "2026-07-20",
+      "observed_weeks": 496
+    },
+    {
+      "commodity": "Potato",
+      "market": "Tiphra",
+      "first_week": "2015-11-30",
+      "last_week": "2026-07-20",
+      "observed_weeks": 529
+    },
+    {
+      "commodity": "Soyabean",
+      "market": "Dongargaon",
+      "first_week": "2006-07-31",
+      "last_week": "2026-04-20",
+      "observed_weeks": 760
+    },
+    {
+      "commodity": "Soyabean",
+      "market": "Gandai",
+      "first_week": "2006-10-30",
+      "last_week": "2026-06-29",
+      "observed_weeks": 583
+    },
+    {
+      "commodity": "Soyabean",
+      "market": "Khamhariya",
+      "first_week": "2013-01-14",
+      "last_week": "2024-06-24",
+      "observed_weeks": 274
+    },
+    {
+      "commodity": "Soyabean",
+      "market": "Kheragarh",
+      "first_week": "2006-11-13",
+      "last_week": "2026-04-27",
+      "observed_weeks": 566
+    },
+    {
+      "commodity": "Soyabean",
+      "market": "Rajnandgaon",
+      "first_week": "2003-01-20",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1154
+    },
+    {
+      "commodity": "Tomato",
+      "market": "Durg",
+      "first_week": "2015-11-16",
+      "last_week": "2026-07-20",
+      "observed_weeks": 548
+    },
+    {
+      "commodity": "Tomato",
+      "market": "Raigarh",
+      "first_week": "2015-11-23",
+      "last_week": "2026-07-20",
+      "observed_weeks": 539
+    },
+    {
+      "commodity": "Tomato",
+      "market": "Rajnandgaon",
+      "first_week": "2015-11-16",
+      "last_week": "2026-07-20",
+      "observed_weeks": 459
+    },
+    {
+      "commodity": "Tomato",
+      "market": "Tiphra",
+      "first_week": "2015-11-30",
+      "last_week": "2026-07-20",
+      "observed_weeks": 528
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Baramkela",
+      "first_week": "2012-07-30",
+      "last_week": "2026-06-01",
+      "observed_weeks": 178
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Bilaspur",
+      "first_week": "2006-04-03",
+      "last_week": "2026-07-20",
+      "observed_weeks": 639
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Dongargarh",
+      "first_week": "2011-05-30",
+      "last_week": "2026-05-25",
+      "observed_weeks": 155
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Durg",
+      "first_week": "2010-05-10",
+      "last_week": "2026-06-29",
+      "observed_weeks": 475
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Gandai",
+      "first_week": "2006-09-04",
+      "last_week": "2026-06-22",
+      "observed_weeks": 260
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Khamhariya",
+      "first_week": "2013-05-20",
+      "last_week": "2024-08-19",
+      "observed_weeks": 155
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Kharsiya",
+      "first_week": "2014-08-25",
+      "last_week": "2026-07-06",
+      "observed_weeks": 109
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Kheragarh",
+      "first_week": "2007-05-07",
+      "last_week": "2026-06-29",
+      "observed_weeks": 351
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Pendraroad",
+      "first_week": "2006-10-09",
+      "last_week": "2026-06-15",
+      "observed_weeks": 405
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Raigarh",
+      "first_week": "2008-04-21",
+      "last_week": "2026-05-25",
+      "observed_weeks": 231
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Raipur",
+      "first_week": "2003-03-31",
+      "last_week": "2026-07-13",
+      "observed_weeks": 259
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Rajnandgaon",
+      "first_week": "2003-02-10",
+      "last_week": "2026-07-20",
+      "observed_weeks": 1151
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Sarangarh",
+      "first_week": "2011-05-30",
+      "last_week": "2026-05-11",
+      "observed_weeks": 115
+    },
+    {
+      "commodity": "Wheat",
+      "market": "Takhatpur",
+      "first_week": "2006-08-28",
+      "last_week": "2026-07-20",
+      "observed_weeks": 313
+    }
+  ],
+  "train_seconds": 38.1
+}

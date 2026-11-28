@@ -1,0 +1,26 @@
+<aside class="av-sidebar" id="avSidebar">
+  <a href="{% url 'farmers:dashboard' %}" class="av-brand"><span class="logo"><i class="bi bi-flower2"></i></span>Agri Veer</a>
+  <nav class="av-nav">
+    <div class="nav-section">Overview</div>
+    <a href="{% url 'farmers:dashboard' %}" class="{% if active == 'dashboard' %}active{% endif %}"><i class="bi bi-grid-1x2"></i>Dashboard</a>
+    <div class="nav-section">AI tools</div>
+    <a href="{% url 'crop:page' %}" class="{% if active == 'crop' %}active{% endif %}"><i class="bi bi-flower1"></i>Crop recommendation</a>
+    <a href="{% url 'disease:page' %}" class="{% if active == 'disease' %}active{% endif %}"><i class="bi bi-bug"></i>Disease detection</a>
+    <a href="{% url 'price:page' %}" class="{% if active == 'price' %}active{% endif %}"><i class="bi bi-graph-up-arrow"></i>Price forecasting</a>
+    <a href="{% url 'assistant:page' %}" class="{% if active == 'assistant' %}active{% endif %}"><i class="bi bi-chat-dots"></i>AI assistant</a>
+    <div class="nav-section">Field advisory</div>
+    <a href="{% url 'fertilizer:page' %}" class="{% if active == 'fertilizer' %}active{% endif %}"><i class="bi bi-droplet-half"></i>Fertilizer</a>
+    <a href="{% url 'weather:page' %}" class="{% if active == 'weather' %}active{% endif %}"><i class="bi bi-cloud-sun"></i>Weather</a>
+    <a href="{% url 'irrigation:page' %}" class="{% if active == 'irrigation' %}active{% endif %}"><i class="bi bi-moisture"></i>Irrigation</a>
+    <div class="nav-section">My farm</div>
+    <a href="{% url 'farmers:history' %}" class="{% if active == 'history' %}active{% endif %}"><i class="bi bi-clock-history"></i>Farming history</a>
+    <a href="{% url 'reports:page' %}" class="{% if active == 'reports' %}active{% endif %}"><i class="bi bi-file-earmark-pdf"></i>Reports</a>
+    <a href="{% url 'farmers:profile' %}" class="{% if active == 'profile' %}active{% endif %}"><i class="bi bi-person-gear"></i>Profile</a>
+    {% if user.is_staff %}
+    <div class="nav-section">Administration</div>
+    <a href="{% url 'core:admin_dashboard' %}" class="{% if active == 'admin' %}active{% endif %}"><i class="bi bi-shield-check"></i>Admin dashboard</a>
+    <a href="{% url 'admin:index' %}"><i class="bi bi-gear"></i>Django admin</a>
+    {% endif %}
+  </nav>
+  <div class="p-3 small text-muted border-top">AI advice is advisory. Verify with your local KVK.</div>
+</aside>

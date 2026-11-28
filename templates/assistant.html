@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}AI farming assistant{% endblock %}
+{% block topbar_title %}AI farming assistant{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+  <div><h1>AI farming assistant</h1><p>Answers come only from a curated agricultural knowledge base. When unsure, it says so.</p></div>
+  <button class="btn btn-light-green btn-sm" id="clearBtn"><i class="bi bi-trash me-1"></i>Clear conversation</button>
+</div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="av-card"><div class="av-card-body chat-wrap">
+      <div class="chat-log" id="chatLog" aria-live="polite">
+        {% for m in messages_list %}
+        <div class="msg {{ m.role }}{% if m.role == 'assistant' and not m.grounded %} ungrounded{% endif %}"><div class="bubble">{{ m.content }}</div>
+          <div class="meta">{% if m.role == 'assistant' %}{% if m.grounded %}<i class="bi bi-patch-check text-success"></i> Grounded{% for s in m.sources %} · {{ s.reference }}{% endfor %}{% else %}<i class="bi bi-question-circle text-warning"></i> Not found in knowledge base{% endif %} · {% endif %}{{ m.created_at|date:"d M, H:i" }}</div></div>
+        {% empty %}
+        <div class="msg assistant" id="welcome"><div class="bubble">Namaste! I can help with crop selection, soil health, plant diseases, irrigation, fertilizers, farming methods, weather decisions and market prices. What would you like to know?</div></div>
+        {% endfor %}
+      </div>
+      <form id="chatForm" class="d-flex gap-2 mt-3">
+        <input class="form-control" id="chatInput" maxlength="1000" placeholder="Ask a farming question…" autocomplete="off" required aria-label="Your question">
+        <button class="btn btn-primary px-3" id="sendBtn" aria-label="Send"><i class="bi bi-send"></i></button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="av-card mb-4"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-lightbulb"></i>Suggested questions</div>
+      {% for s in suggestions %}<span class="suggestion" data-q="{{ s }}">{{ s }}</span>{% endfor %}
+    </div></div>
+    <div class="av-card"><div class="av-card-body small">
+      <div class="av-card-title"><i class="bi bi-shield-check"></i>How answers work</div>
+      <p>Your question is matched (TF-IDF retrieval) against a curated knowledge base summarised from FAO, ICAR, state agricultural universities, IMD advisories and AGMARKNET documentation, plus Agri Veer's disease information.</p>
+      <p class="mb-0">If no reliable match is found, the assistant tells you it is unsure and refers you to your KVK or the Kisan Call Centre (1800-180-1551).</p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const log = document.getElementById("chatLog"), form = document.getElementById("chatForm"), input = document.getElementById("chatInput"), btn = document.getElementById("sendBtn");
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+  scroll();
+  function add(role, html, extraCls = "") {
+    const w = document.getElementById("welcome"); if (w) w.remove();
+    const d = document.createElement("div"); d.className = "msg " + role + " " + extraCls; d.innerHTML = html; log.appendChild(d); scroll(); return d;
+  }
+  async function ask(q) {
+    add("user", `<div class="bubble">${AV.esc(q)}</div><div class="meta">just now</div>`);
+    const typing = add("assistant", '<div class="bubble typing"><span></span><span></span><span></span></div>');
+    btn.disabled = true;
+    try {
+      const r = await AV.api("/api/assistant/chat/", { method: "POST", body: { message: q } });
+      const d = r.data; typing.remove();
+      const meta = d.grounded ? `<i class="bi bi-patch-check text-success"></i> Grounded · ${d.sources.map(s => AV.esc(s.reference)).join("; ")} · match ${(d.confidence * 100).toFixed(0)}%`
+                              : '<i class="bi bi-question-circle text-warning"></i> Not found in knowledge base';
+      const rel = d.related_questions.length ? `<div class="mt-1">${d.related_questions.map(x => `<span class="suggestion" data-q="${AV.esc(x)}">${AV.esc(x)}</span>`).join("")}</div>` : "";
+      add("assistant", `<div class="bubble">${AV.esc(d.answer)}</div><div class="meta">${meta}</div>${rel}`, d.grounded ? "" : "ungrounded");
+    } catch (e) { typing.remove(); add("assistant", `<div class="bubble text-danger">${AV.esc(e.message)}</div>`); }
+    finally { btn.disabled = false; input.focus(); }
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); const q = input.value.trim(); if (!q) return; input.value = ""; ask(q); });
+  document.addEventListener("click", e => { const s = e.target.closest(".suggestion[data-q]"); if (s) ask(s.dataset.q); });
+  document.getElementById("clearBtn").addEventListener("click", async () => {
+    if (!confirm("Clear the whole conversation?")) return;
+    try { await AV.api("/api/assistant/history/", { method: "DELETE" }); log.innerHTML = ""; AV.toast("Conversation cleared."); }
+    catch (e) { AV.toast(e.message, "danger"); }
+  });
+})();
+</script>
+{% endblock %}

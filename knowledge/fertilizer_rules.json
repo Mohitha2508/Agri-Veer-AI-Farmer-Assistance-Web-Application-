@@ -1,0 +1,69 @@
+{
+  "_meta": {
+    "description": "Transparent, configurable rules for the fertilizer advisory engine. Soil fertility ratings follow the low/medium/high classes widely used in Indian soil testing laboratories and Soil Health Cards (after Muhr et al., 1965). Units: available N (alkaline KMnO4), P (Olsen/Bray) and K (NH4OAc) in kg/ha. Crop demand classes are qualitative. No application doses are produced by design.",
+    "version": "1.0",
+    "disclaimer": "These are general, non-prescriptive suggestions. Exact fertilizer types, quantities and timing must follow your Soil Health Card, state agriculture university package of practices or local KVK advice. Always read product labels and use protective equipment."
+  },
+  "soil_ratings": {
+    "nitrogen": {"unit": "kg/ha", "low_below": 280, "high_above": 560},
+    "phosphorus": {"unit": "kg/ha", "low_below": 10, "high_above": 25},
+    "potassium": {"unit": "kg/ha", "low_below": 108, "high_above": 280}
+  },
+  "input_bounds": {"nitrogen": [0, 2000], "phosphorus": [0, 500], "potassium": [0, 2000], "ph": [3, 11]},
+  "ph_classes": [
+    {"below": 5.5, "label": "strongly acidic", "advice": "Strongly acidic soil can limit phosphorus, calcium and magnesium availability. Ask your soil-testing lab for a lime requirement test; liming materials (agricultural lime or dolomite) are applied only as per that test."},
+    {"below": 6.5, "label": "slightly acidic", "advice": "Slightly acidic soil suits most crops. Adding organic matter helps buffer acidity."},
+    {"below": 7.5, "label": "neutral", "advice": "Neutral pH is favourable for nutrient availability for most crops."},
+    {"below": 8.5, "label": "slightly alkaline", "advice": "Mildly alkaline soil can reduce availability of phosphorus, zinc and iron. Organic manures and micronutrient testing (especially zinc) are recommended."},
+    {"below": 99, "label": "strongly alkaline / possibly sodic", "advice": "Strongly alkaline soil may be sodic. Get an ESP / gypsum requirement test; soil amendments such as gypsum are applied only as per test results, together with good drainage and organic matter."}
+  ],
+  "demand_matrix": {
+    "_doc": "need = f(crop demand, soil status). Values: high | moderate | low | maintenance",
+    "high":   {"low": "high", "medium": "moderate", "high": "maintenance"},
+    "medium": {"low": "high", "medium": "moderate", "high": "low"},
+    "low":    {"low": "moderate", "medium": "low", "high": "low"}
+  },
+  "crops": {
+    "rice":       {"label": "Rice (Paddy)", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "medium"}, "legume": false},
+    "wheat":      {"label": "Wheat", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "medium"}, "legume": false},
+    "maize":      {"label": "Maize", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "medium"}, "legume": false},
+    "cotton":     {"label": "Cotton", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "medium"}, "legume": false},
+    "sugarcane":  {"label": "Sugarcane", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "high"}, "legume": false},
+    "tomato":     {"label": "Tomato", "demand": {"nitrogen": "high", "phosphorus": "high", "potassium": "high"}, "legume": false},
+    "potato":     {"label": "Potato", "demand": {"nitrogen": "high", "phosphorus": "high", "potassium": "high"}, "legume": false},
+    "onion":      {"label": "Onion", "demand": {"nitrogen": "medium", "phosphorus": "medium", "potassium": "high"}, "legume": false},
+    "chilli":     {"label": "Chilli", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "medium"}, "legume": false},
+    "banana":     {"label": "Banana", "demand": {"nitrogen": "high", "phosphorus": "medium", "potassium": "high"}, "legume": false},
+    "mustard":    {"label": "Mustard", "demand": {"nitrogen": "medium", "phosphorus": "medium", "potassium": "low"}, "legume": false, "note": "Mustard has a relatively high sulphur requirement; ask for a sulphur test."},
+    "groundnut":  {"label": "Groundnut", "demand": {"nitrogen": "low", "phosphorus": "medium", "potassium": "medium"}, "legume": true, "note": "Groundnut benefits from calcium (e.g. gypsum at pegging) where soil tests show it is low."},
+    "soybean":    {"label": "Soybean", "demand": {"nitrogen": "low", "phosphorus": "high", "potassium": "medium"}, "legume": true},
+    "chickpea":   {"label": "Chickpea (Bengal gram)", "demand": {"nitrogen": "low", "phosphorus": "medium", "potassium": "low"}, "legume": true},
+    "pigeonpea":  {"label": "Pigeon pea (Arhar/Tur)", "demand": {"nitrogen": "low", "phosphorus": "medium", "potassium": "low"}, "legume": true},
+    "lentil":     {"label": "Lentil", "demand": {"nitrogen": "low", "phosphorus": "medium", "potassium": "low"}, "legume": true}
+  },
+  "growth_stages": {
+    "pre_sowing": {"label": "Land preparation / pre-sowing", "focus": ["phosphorus", "potassium", "organic"], "advice": "Most phosphorus and potassium, and organic manures, are normally incorporated at land preparation or sowing (basal application)."},
+    "vegetative": {"label": "Vegetative growth", "focus": ["nitrogen"], "advice": "Nitrogen is usually split, with top-dressing during active vegetative growth. Split applications reduce losses."},
+    "flowering":  {"label": "Flowering", "focus": ["potassium", "phosphorus"], "advice": "Avoid heavy nitrogen at flowering; adequate potassium supports flowering and stress tolerance. Follow local guidance on any final nitrogen split."},
+    "fruiting":   {"label": "Fruiting / grain filling", "focus": ["potassium"], "advice": "Potassium supports fruit quality and grain filling. Late nitrogen can delay maturity and increase pest/disease pressure."},
+    "maturity":   {"label": "Maturity / pre-harvest", "focus": [], "advice": "Fertilizer is generally not required near maturity. Plan soil testing and organic matter for the next season."}
+  },
+  "fertilizer_categories": {
+    "nitrogen": {"category": "Nitrogenous fertilizers", "examples": ["Urea", "Ammonium sulphate", "Calcium ammonium nitrate (CAN)"]},
+    "phosphorus": {"category": "Phosphatic fertilizers", "examples": ["Single super phosphate (SSP)", "Di-ammonium phosphate (DAP)", "Rock phosphate (for acidic soils)"]},
+    "potassium": {"category": "Potassic fertilizers", "examples": ["Muriate of potash (MOP)", "Sulphate of potash (SOP)"]},
+    "complex": {"category": "Complex / NPK fertilizers", "examples": ["NPK complex grades as per local recommendation"]},
+    "organic": {"category": "Organic manures", "examples": ["Farmyard manure (FYM)", "Compost / vermicompost", "Green manure (e.g. dhaincha, sunhemp)"]},
+    "bio": {"category": "Biofertilizers", "examples": ["Rhizobium (legumes)", "Azotobacter / Azospirillum (cereals)", "Phosphate solubilising bacteria (PSB)"]}
+  },
+  "soil_types": {
+    "sandy":    "Sandy soil holds little water and nutrients: prefer split applications and add organic matter to improve retention.",
+    "loamy":    "Loamy soil generally has good structure and nutrient holding; maintain organic matter.",
+    "clay":     "Clay soil holds nutrients well but can waterlog; ensure drainage and avoid applying fertilizer before heavy rain.",
+    "silty":    "Silty soil can crust; organic matter and mulching improve structure.",
+    "black":    "Black (Regur) soil is usually rich in potassium and calcium but often low in nitrogen, phosphorus, zinc and organic matter.",
+    "red":      "Red soil is often low in nitrogen, phosphorus and organic matter, and may be acidic; organic amendments are valuable.",
+    "laterite": "Laterite soil is typically acidic and low in nutrients; soil testing for lime requirement and organic matter additions are important.",
+    "alluvial": "Alluvial soil is generally fertile; nitrogen deficiency is common and potassium may vary – rely on soil test values."
+  }
+}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block topbar_title %}Farmer profile{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Farmer profile</h1><p>Your details personalise weather, irrigation and reports. Only you can see them.</p></div>
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-person"></i>Personal & farm details</div>
+      {% if form.non_field_errors %}<div class="alert alert-danger py-2">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label">Full name</label>{{ form.full_name }}{% for e in form.full_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="{{ user.email }}" disabled></div>
+          <div class="col-md-6"><label class="form-label">Phone (optional)</label>{{ form.phone }}{% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</div>
+          <div class="col-md-6"><label class="form-label">Village / district</label>{{ form.location_name }}</div>
+          <div class="col-12">
+            <label class="form-label">Farm location (coordinates)</label>
+            <div class="input-group mb-2">
+              <input type="text" class="form-control" id="placeSearch" placeholder="Search a place name, e.g. Raipur">
+              <button class="btn btn-light-green" type="button" id="placeBtn"><i class="bi bi-search"></i></button>
+              <button class="btn btn-light-green" type="button" id="geoBtn" title="Use my current location"><i class="bi bi-crosshair"></i></button>
+            </div>
+            <div id="placeResults" class="mb-2"></div>
+            <div class="row g-2">
+              <div class="col-6"><div class="input-group"><span class="input-group-text">Lat</span>{{ form.latitude }}</div></div>
+              <div class="col-6"><div class="input-group"><span class="input-group-text">Lon</span>{{ form.longitude }}</div></div>
+            </div>
+            {% for e in form.latitude.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}{% for e in form.longitude.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6"><label class="form-label">Land area (acres)</label>{{ form.land_area_acres }}</div>
+          <div class="col-md-6"><label class="form-label">Soil type</label>{{ form.soil_type }}</div>
+          <div class="col-12"><label class="form-label">Preferred crops</label>{{ form.preferred_crops }}<div class="form-text">Comma separated, e.g. rice, wheat, tomato</div></div>
+          <div class="col-12"><label class="form-label">Soil notes</label>{{ form.soil_notes }}</div>
+        </div>
+        <button class="btn btn-primary mt-4"><i class="bi bi-check2 me-1"></i>Save profile</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-5">
+    <div class="av-card mb-4"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-clipboard-data"></i>Add soil test record</div>
+      <form method="post" action="{% url 'farmers:soil_create' %}">
+        {% csrf_token %}
+        <div class="row g-2">
+          <div class="col-12"><label class="form-label">Field / plot name</label>{{ soil_form.label }}</div>
+          <div class="col-4"><label class="form-label">N</label>{{ soil_form.nitrogen }}</div>
+          <div class="col-4"><label class="form-label">P</label>{{ soil_form.phosphorus }}</div>
+          <div class="col-4"><label class="form-label">K</label>{{ soil_form.potassium }}</div>
+          <div class="col-4"><label class="form-label">pH</label>{{ soil_form.ph }}</div>
+          <div class="col-4"><label class="form-label">OC %</label>{{ soil_form.organic_carbon }}</div>
+          <div class="col-4"><label class="form-label">Tested on</label>{{ soil_form.tested_on }}</div>
+          <div class="col-12"><label class="form-label">Soil type</label>{{ soil_form.soil_type }}</div>
+        </div>
+        <div class="form-text mb-2">Soil Health Card values in kg/ha are used by the fertilizer page.</div>
+        <button class="btn btn-earth btn-sm"><i class="bi bi-plus me-1"></i>Save soil record</button>
+      </form>
+    </div></div>
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-layers"></i>Soil records</div>
+      {% for s in soil_records %}
+      <div class="d-flex align-items-center justify-content-between py-2 border-bottom">
+        <div><div class="fw-semibold">{{ s.label }}</div><div class="small text-muted">N {{ s.nitrogen }} · P {{ s.phosphorus }} · K {{ s.potassium }} · pH {{ s.ph }}{% if s.tested_on %} · {{ s.tested_on }}{% endif %}</div></div>
+        <form method="post" action="{% url 'farmers:soil_delete' s.id %}" onsubmit="return confirm('Delete this soil record?')">{% csrf_token %}<button class="btn btn-sm btn-link text-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+      </div>
+      {% empty %}<div class="empty-state py-3"><i class="bi bi-clipboard"></i>No soil records yet.</div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const lat = document.getElementById("id_latitude"), lon = document.getElementById("id_longitude");
+  const loc = document.getElementById("id_location_name"), box = document.getElementById("placeResults");
+  document.getElementById("placeBtn").addEventListener("click", async () => {
+    const q = document.getElementById("placeSearch").value.trim();
+    if (!q) return;
+    box.innerHTML = '<span class="small text-muted">Searching…</span>';
+    try {
+      const r = await AV.api("/api/weather/locations/?q=" + encodeURIComponent(q));
+      if (!r.data.length) { box.innerHTML = '<span class="small text-muted">No places found.</span>'; return; }
+      box.innerHTML = r.data.map((p, i) => `<button type="button" class="suggestion" data-i="${i}">${AV.esc(p.name)}</button>`).join("");
+      box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
+        const p = r.data[b.dataset.i]; lat.value = p.latitude.toFixed(4); lon.value = p.longitude.toFixed(4);
+        if (!loc.value) loc.value = p.name; box.innerHTML = '<span class="small text-success">Selected ' + AV.esc(p.name) + "</span>";
+      }));
+    } catch (e) { box.innerHTML = '<span class="small text-danger">' + AV.esc(e.message) + "</span>"; }
+  });
+  document.getElementById("geoBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) return AV.toast("Geolocation is not supported by this browser.", "warning");
+    navigator.geolocation.getCurrentPosition(p => { lat.value = p.coords.latitude.toFixed(4); lon.value = p.coords.longitude.toFixed(4); },
+      () => AV.toast("Could not get your location.", "warning"));
+  });
+})();
+</script>
+{% endblock %}

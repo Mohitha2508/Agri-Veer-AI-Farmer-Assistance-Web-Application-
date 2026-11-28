@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block topbar_title %}Admin dashboard{% endblock %}
+{% block chartjs %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-header d-flex flex-wrap justify-content-between align-items-end gap-2">
+  <div><h1>Admin dashboard</h1><p>Farmer management, usage analytics, model and dataset information.</p></div>
+  <a href="{% url 'admin:index' %}" class="btn btn-light-green btn-sm"><i class="bi bi-gear me-1"></i>Django admin</a>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3"><div class="av-card stat-card"><div class="stat-icon green"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ stats.farmers }}</div><div class="stat-label">Registered farmers</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="av-card stat-card"><div class="stat-icon earth"><i class="bi bi-person-check"></i></div><div><div class="stat-value">{{ stats.active_farmers }}</div><div class="stat-label">Active accounts</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="av-card stat-card"><div class="stat-icon wheat"><i class="bi bi-person-plus"></i></div><div><div class="stat-value">{{ stats.new_farmers_30d }}</div><div class="stat-label">New in 30 days</div></div></div></div>
+  <div class="col-6 col-xl-3"><div class="av-card stat-card"><div class="stat-icon sky"><i class="bi bi-activity"></i></div><div><div class="stat-value">{{ stats.usage.crop.total|add:stats.usage.disease.total|add:stats.usage.price.total }}</div><div class="stat-label">AI predictions (all time)</div></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  <div class="col-lg-8"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-graph-up"></i>Analyses per day (last 14 days)</div><div class="chart-box sm"><canvas id="dailyChart"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-pie-chart"></i>Module usage</div>
+    <table class="table table-av table-sm mb-0"><thead><tr><th>Module</th><th>Total</th><th>30d</th></tr></thead><tbody>
+    {% for k, u in stats.usage.items %}<tr><td>{{ u.label }}</td><td>{{ u.total }}</td><td>{{ u.last_30_days }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+<div class="row g-4 mb-4">
+  {% for key, m in models.items %}
+  <div class="col-lg-4"><div class="av-card h-100"><div class="av-card-body">
+    <div class="av-card-title justify-content-between"><span><i class="bi bi-cpu"></i>{{ key|cut:"_"|title }}</span>
+      {% if m.available %}<span class="badge-soft">trained</span>{% else %}<span class="badge badge-priority-high">missing</span>{% endif %}</div>
+    {% if m.available %}
+    <div class="small">
+      <div class="d-flex justify-content-between"><span>Model</span><b class="text-end">{{ m.name }}</b></div>
+      <div class="d-flex justify-content-between"><span>Version</span><span>{{ m.version }}</span></div>
+      <div class="d-flex justify-content-between"><span>Loaded in memory</span><span>{{ m.loaded|yesno:"yes,no" }}</span></div>
+      {% for label, v in m.metrics.items %}<div class="d-flex justify-content-between"><span>{{ label }}</span><b>{{ v }}</b></div>{% endfor %}
+      {% if m.comparison %}<hr><div class="text-muted mb-1">{{ m.comparison_label }}</div>{% for n, v in m.comparison.items %}<div class="d-flex justify-content-between"><span>{{ n }}</span><span>{{ v }}</span></div>{% endfor %}{% endif %}
+      {% if m.classes %}<div class="d-flex justify-content-between mt-1"><span>Classes</span><span>{{ m.classes }}</span></div>{% endif %}
+      <div class="text-muted mt-2">{{ m.artefact }}</div>
+    </div>
+    {% else %}<div class="small text-muted">Artefact not found: {{ m.artefact }}. Run the training script.</div>{% endif %}
+  </div></div></div>
+  {% endfor %}
+</div>
+<div class="av-card mb-4"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-database"></i>Datasets</div>
+  <table class="table table-av table-sm mb-0"><thead><tr><th>Dataset</th><th>Size</th><th>Source</th></tr></thead><tbody>
+  {% for d in datasets %}<tr><td class="fw-semibold">{{ d.name }}</td><td>{{ d.detail }}</td><td class="small text-muted">{{ d.source }}</td></tr>{% endfor %}</tbody></table>
+</div></div>
+<div class="av-card"><div class="av-card-body">
+  <div class="av-card-title justify-content-between"><span><i class="bi bi-people"></i>Farmer management</span>
+    <form class="d-flex gap-2" method="get"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search name, email, location"><button class="btn btn-sm btn-light-green"><i class="bi bi-search"></i></button></form></div>
+  <div class="table-responsive"><table class="table table-av align-middle">
+    <thead><tr><th>Farmer</th><th>Location</th><th>Joined</th><th>Crop</th><th>Disease</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for f in page %}<tr>
+      <td><div class="fw-semibold">{{ f.full_name }}</div><div class="small text-muted">{{ f.email }}</div></td>
+      <td class="small">{{ f.profile.location_name|default:"—" }}</td><td class="small">{{ f.date_joined|date:"d M Y" }}</td>
+      <td>{{ f.n_crop }}</td><td>{{ f.n_disease }}</td><td>{{ f.n_price }}</td>
+      <td>{% if f.is_active %}<span class="badge-soft">active</span>{% else %}<span class="badge badge-priority-high">inactive</span>{% endif %}</td>
+      <td class="text-end"><form method="post" action="{% url 'core:toggle_farmer' f.id %}" onsubmit="return confirm('Change account status for {{ f.email|escapejs }}?')">{% csrf_token %}<button class="btn btn-sm btn-light-green">{% if f.is_active %}Deactivate{% else %}Activate{% endif %}</button></form></td>
+    </tr>{% empty %}<tr><td colspan="8"><div class="empty-state"><i class="bi bi-people"></i>No farmers found.</div></td></tr>{% endfor %}
+  </tbody></table></div>
+  {% if page.paginator.num_pages > 1 %}<div class="d-flex gap-2 small">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div>{% endif %}
+  <div class="small text-muted">Admins see aggregate usage only; individual farmer records stay private and are accessible only through Django admin for support purposes.</div>
+</div></div>
+{{ stats.daily_activity|json_script:"dailyData" }}
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const d = JSON.parse(document.getElementById("dailyData").textContent);
+  new Chart(document.getElementById("dailyChart"), { type: "bar",
+    data: { labels: d.map(x => new Date(x.date).toLocaleDateString("en-IN", { day: "numeric", month: "short" })),
+      datasets: [{ label: "Analyses", data: d.map(x => x.count), backgroundColor: "#81c784", borderRadius: 6 }] },
+    options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } } });
+})();
+</script>
+{% endblock %}

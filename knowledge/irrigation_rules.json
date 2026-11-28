@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "version": "1.0",
+    "description": "Configurable rules for the irrigation advisory engine. Crop coefficients (Kc), maximum effective rooting depth and allowable depletion fraction (p) are typical values from FAO Irrigation & Drainage Paper 56 (Allen et al., 1998), Tables 12 and 22. Soil water constants are representative values within the FAO-56 Table 19 ranges (volumetric %). ET0 fallback uses the FAO-24 Blaney-Criddle approximation.",
+    "disclaimer": "Estimates are approximate and assume a uniform field. Adjust using local experience, sensor readings and advice from your agriculture department."
+  },
+  "blaney_criddle_p": 0.27,
+  "effective_rain_fraction": 0.8,
+  "min_effective_rain_mm": 5,
+  "planning_days": 3,
+  "application_efficiency": {"surface (flood/furrow)": 0.6, "sprinkler": 0.75, "drip": 0.9},
+  "soils": {
+    "sandy":    {"label": "Sandy", "field_capacity": 15, "wilting_point": 6},
+    "loamy":    {"label": "Loamy", "field_capacity": 28, "wilting_point": 12},
+    "clay":     {"label": "Clay", "field_capacity": 38, "wilting_point": 22},
+    "silty":    {"label": "Silty", "field_capacity": 32, "wilting_point": 13},
+    "black":    {"label": "Black (Regur)", "field_capacity": 40, "wilting_point": 22},
+    "red":      {"label": "Red (sandy loam)", "field_capacity": 22, "wilting_point": 9},
+    "alluvial": {"label": "Alluvial (loam)", "field_capacity": 30, "wilting_point": 12},
+    "laterite": {"label": "Laterite", "field_capacity": 26, "wilting_point": 13}
+  },
+  "stages": {
+    "initial":     {"label": "Initial / establishment", "kc": "ini", "root_fraction": 0.3, "critical": false},
+    "vegetative":  {"label": "Vegetative / development", "kc": "dev", "root_fraction": 0.6, "critical": false},
+    "flowering":   {"label": "Flowering", "kc": "mid", "root_fraction": 1.0, "critical": true},
+    "fruiting":    {"label": "Fruiting / grain filling", "kc": "mid", "root_fraction": 1.0, "critical": true},
+    "maturity":    {"label": "Maturity / late season", "kc": "end", "root_fraction": 1.0, "critical": false}
+  },
+  "crops": {
+    "rice":      {"label": "Rice (paddy)", "kc": {"ini": 1.05, "mid": 1.20, "end": 0.75}, "root_depth_m": 0.5, "p": 0.20, "ponded": true},
+    "wheat":     {"label": "Wheat", "kc": {"ini": 0.30, "mid": 1.15, "end": 0.40}, "root_depth_m": 1.5, "p": 0.55},
+    "maize":     {"label": "Maize", "kc": {"ini": 0.30, "mid": 1.20, "end": 0.60}, "root_depth_m": 1.0, "p": 0.55},
+    "cotton":    {"label": "Cotton", "kc": {"ini": 0.35, "mid": 1.15, "end": 0.70}, "root_depth_m": 1.0, "p": 0.65},
+    "sugarcane": {"label": "Sugarcane", "kc": {"ini": 0.40, "mid": 1.25, "end": 0.75}, "root_depth_m": 1.2, "p": 0.65},
+    "tomato":    {"label": "Tomato", "kc": {"ini": 0.60, "mid": 1.15, "end": 0.80}, "root_depth_m": 0.7, "p": 0.40},
+    "potato":    {"label": "Potato", "kc": {"ini": 0.50, "mid": 1.15, "end": 0.75}, "root_depth_m": 0.4, "p": 0.35},
+    "onion":     {"label": "Onion", "kc": {"ini": 0.70, "mid": 1.05, "end": 0.75}, "root_depth_m": 0.3, "p": 0.30},
+    "chilli":    {"label": "Chilli", "kc": {"ini": 0.60, "mid": 1.05, "end": 0.90}, "root_depth_m": 0.5, "p": 0.30},
+    "banana":    {"label": "Banana", "kc": {"ini": 0.50, "mid": 1.10, "end": 1.00}, "root_depth_m": 0.5, "p": 0.35},
+    "soybean":   {"label": "Soybean", "kc": {"ini": 0.40, "mid": 1.15, "end": 0.50}, "root_depth_m": 0.6, "p": 0.50},
+    "groundnut": {"label": "Groundnut", "kc": {"ini": 0.40, "mid": 1.15, "end": 0.60}, "root_depth_m": 0.5, "p": 0.50},
+    "chickpea":  {"label": "Chickpea", "kc": {"ini": 0.40, "mid": 1.00, "end": 0.35}, "root_depth_m": 0.6, "p": 0.50},
+    "mustard":   {"label": "Mustard", "kc": {"ini": 0.35, "mid": 1.00, "end": 0.35}, "root_depth_m": 1.0, "p": 0.60}
+  }
+}

@@ -1,0 +1,17 @@
+<nav class="navbar navbar-expand-lg av-public-nav sticky-top">
+  <div class="container">
+    <a class="navbar-brand av-brand" href="{% url 'core:landing' %}"><span class="logo"><i class="bi bi-flower2"></i></span>Agri Veer</a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#pubNav" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="pubNav">
+      <ul class="navbar-nav mx-auto">
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:landing' %}#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:landing' %}#how">How it works</a></li>
+        <li class="nav-item"><a class="nav-link" href="{% url 'core:landing' %}#benefits">Benefits</a></li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary btn-sm">Log in</a>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get started</a>
+      </div>
+    </div>
+  </div>
+</nav>

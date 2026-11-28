@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Crop recommendation{% endblock %}
+{% block topbar_title %}Crop recommendation{% endblock %}
+{% block content %}
+<div class="page-header"><h1>AI crop recommendation</h1><p>Enter soil nutrients and climate conditions to find the most suitable crops.</p></div>
+
+{% if not meta %}
+<div class="notice-missing mb-4"><i class="bi bi-exclamation-triangle me-2"></i>The crop recommendation model has not been trained on this server yet. Run <code>python scripts/train_crop_model.py</code>. No predictions are shown without a trained model.</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-sliders"></i>Soil & climate inputs</div>
+      {% if latest_soil %}
+      <button type="button" class="btn btn-light-green btn-sm mb-3" id="useSoil"
+        data-n="{{ latest_soil.nitrogen }}" data-p="{{ latest_soil.phosphorus }}" data-k="{{ latest_soil.potassium }}" data-ph="{{ latest_soil.ph }}" data-soil="{{ latest_soil.soil_type }}">
+        <i class="bi bi-clipboard-check me-1"></i>Use soil record “{{ latest_soil.label }}”</button>
+      {% endif %}
+      <form id="cropForm" novalidate>
+        <div class="row g-3">
+          <div class="col-4"><label class="form-label" for="nitrogen">Nitrogen (N)</label><input type="number" step="any" class="form-control" id="nitrogen" name="nitrogen" min="0" max="300" required value="90"></div>
+          <div class="col-4"><label class="form-label" for="phosphorus">Phosphorus (P)</label><input type="number" step="any" class="form-control" id="phosphorus" name="phosphorus" min="0" max="300" required value="42"></div>
+          <div class="col-4"><label class="form-label" for="potassium">Potassium (K)</label><input type="number" step="any" class="form-control" id="potassium" name="potassium" min="0" max="300" required value="43"></div>
+          <div class="col-6"><label class="form-label" for="ph">Soil pH</label><input type="number" step="0.1" class="form-control" id="ph" name="ph" min="0" max="14" required value="6.5"></div>
+          <div class="col-6"><label class="form-label" for="soil_type">Soil type <span class="text-muted fw-normal">(optional)</span></label>
+            <select class="form-select" id="soil_type" name="soil_type">{% for v, l in soil_types %}<option value="{{ v }}" {% if v == user.profile.soil_type %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+          <div class="col-4"><label class="form-label" for="temperature">Temp (°C)</label><input type="number" step="any" class="form-control" id="temperature" name="temperature" min="-10" max="60" required value="21"></div>
+          <div class="col-4"><label class="form-label" for="humidity">Humidity (%)</label><input type="number" step="any" class="form-control" id="humidity" name="humidity" min="0" max="100" required value="82"></div>
+          <div class="col-4"><label class="form-label" for="rainfall">Rainfall (mm)</label><input type="number" step="any" class="form-control" id="rainfall" name="rainfall" min="0" max="5000" required value="203"></div>
+        </div>
+        {% if meta %}<div class="form-text mt-2">Training data ranges: N {{ meta.feature_ranges.N.0|floatformat:0 }}–{{ meta.feature_ranges.N.1|floatformat:0 }}, P {{ meta.feature_ranges.P.0|floatformat:0 }}–{{ meta.feature_ranges.P.1|floatformat:0 }}, K {{ meta.feature_ranges.K.0|floatformat:0 }}–{{ meta.feature_ranges.K.1|floatformat:0 }}, rainfall {{ meta.feature_ranges.rainfall.0|floatformat:0 }}–{{ meta.feature_ranges.rainfall.1|floatformat:0 }} mm. Values outside these ranges are extrapolations.</div>{% endif %}
+        <button class="btn btn-primary w-100 mt-3" id="cropBtn" {% if not meta %}disabled{% endif %}><i class="bi bi-stars me-1"></i>Recommend crop</button>
+      </form>
+    </div></div>
+    {% if meta %}
+    <div class="av-card mt-4"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-cpu"></i>Model information</div>
+      <div class="small">
+        <div class="d-flex justify-content-between"><span>Selected model</span><b>{{ meta.model_name }}</b></div>
+        <div class="d-flex justify-content-between"><span>Test accuracy</span><b>{% widthratio meta.test_metrics.accuracy 1 100 %}%</b></div>
+        <div class="d-flex justify-content-between"><span>Test macro-F1</span><b>{{ meta.test_metrics.f1_macro }}</b></div>
+        <div class="d-flex justify-content-between"><span>Crops supported</span><b>{{ meta.classes|length }}</b></div>
+        <hr>
+        <div class="text-muted mb-1">Cross-validation (macro-F1) used for model selection:</div>
+        {% for name, r in meta.cv_results.items %}<div class="d-flex justify-content-between"><span>{{ name }}</span><span>{{ r.cv_f1_macro_mean }} ± {{ r.cv_f1_macro_std }}</span></div>{% endfor %}
+        <div class="text-muted mt-2">Test split: {{ meta.dataset.test_rows }} held-out rows of {{ meta.dataset.rows_clean }}.</div>
+      </div>
+    </div></div>
+    {% endif %}
+  </div>
+
+  <div class="col-lg-7">
+    <div id="cropResult">
+      <div class="av-card"><div class="empty-state"><i class="bi bi-flower3"></i>Your recommendation will appear here.</div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const form = document.getElementById("cropForm"), out = document.getElementById("cropResult"), btn = document.getElementById("cropBtn");
+  const useSoil = document.getElementById("useSoil");
+  if (useSoil) useSoil.addEventListener("click", () => {
+    const d = useSoil.dataset;
+    form.nitrogen.value = d.n; form.phosphorus.value = d.p; form.potassium.value = d.k; form.ph.value = d.ph;
+    if (d.soil) form.soil_type.value = d.soil;
+    AV.toast("Soil values loaded. Note: the crop model uses its training-data N/P/K scale.", "info");
+  });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!form.checkValidity()) { form.classList.add("was-validated"); return; }
+    AV.setLoading(btn, true, "Analysing...");
+    try {
+      const r = await AV.api("/api/crop/recommend/", { method: "POST", body: AV.formJSON(form) });
+      render(r.data);
+    } catch (err) { AV.errorBox(out, err.message); }
+    finally { AV.setLoading(btn, false); }
+  });
+
+  function render(d) {
+    const e = AV.esc, ex = d.explanation;
+    const alts = d.alternatives.map(a => `<span class="alt-pill"><i class="bi bi-flower1 text-success"></i>${e(a.crop)} <span class="text-muted">${AV.fmt.pct(a.probability)}</span></span>`).join("") || '<span class="text-muted small">No other crop above 0.5% probability.</span>';
+    const cmp = ex.comparisons.map(c => `<div class="cmp-row"><div class="fw-semibold">${e(c.label)}</div>
+      <div class="small text-muted">Typical for ${e(d.recommended_crop)}: ${e(AV.fmt.num(c.typical_range[0], 1))}–${e(AV.fmt.num(c.typical_range[1], 1))} ${e(c.unit)}</div>
+      <div class="small fw-semibold status-${e(c.status)}">${e(c.value)} · ${e(c.status)}</div></div>`).join("");
+    const imp = Object.entries(ex.feature_importances).map(([k, v]) => `<div class="d-flex align-items-center gap-2 small mb-1"><span style="width:90px">${e(k)}</span><div class="progress flex-grow-1"><div class="progress-bar" style="width:${(v * 100).toFixed(1)}%"></div></div><span style="width:44px" class="text-end">${(v * 100).toFixed(1)}%</span></div>`).join("");
+    const conds = d.condition_summary.map(c => `<div class="col-6 col-md-4"><div class="av-surface p-2 h-100"><div class="small text-muted">${e(c.parameter)}</div><div class="fw-semibold">${e(c.value)}${c.unit ? " " + e(c.unit) : ""}</div><div class="small text-success">${e(c.assessment)}</div></div></div>`).join("");
+    const warns = ex.warnings.map(w => `<div class="disclaimer mb-2"><i class="bi bi-exclamation-circle me-1"></i>${e(w)}</div>`).join("");
+    out.innerHTML = `
+      <div class="av-card mb-4"><div class="av-card-body">
+        <div class="result-hero d-flex flex-wrap align-items-center gap-4">
+          <div class="feature-icon m-0" style="width:72px;height:72px;font-size:2rem"><i class="bi bi-flower1"></i></div>
+          <div class="flex-grow-1"><div class="small text-muted">Recommended crop</div><div class="result-crop">${e(d.recommended_crop)}</div>
+            <div class="small mt-1">Suitability (model probability): <b>${AV.fmt.pct(d.confidence, 1)}</b> · <span class="badge-soft">${e(d.confidence_level)} confidence</span></div>
+            <div class="progress mt-2" style="max-width:360px"><div class="progress-bar" style="width:${(d.confidence * 100).toFixed(1)}%"></div></div></div>
+        </div>
+        <div class="mt-3"><div class="fw-semibold mb-2">Alternative crops</div>${alts}</div>
+        <p class="small text-muted mt-2 mb-0">${e(d.confidence_definition)} Model: ${e(d.model.name)} (test accuracy ${AV.fmt.pct(d.model.test_accuracy, 1)}). Saved to your history.</p>
+      </div></div>
+      <div class="av-card mb-4"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-thermometer-half"></i>Soil & environment summary</div><div class="row g-2">${conds}</div></div></div>
+      <div class="av-card"><div class="av-card-body">
+        <div class="av-card-title"><i class="bi bi-lightbulb"></i>Why this crop?</div>
+        <p>${e(ex.narrative)}</p>${warns}
+        <div class="row g-4 mt-1"><div class="col-md-7"><div class="fw-semibold mb-2 small">Your inputs vs. typical ${e(d.recommended_crop)} conditions</div>${cmp}</div>
+        <div class="col-md-5"><div class="fw-semibold mb-2 small">Model feature importance</div>${imp}</div></div>
+        <div class="disclaimer mt-3"><i class="bi bi-info-circle me-1"></i>Advisory result based on a public dataset. Confirm crop choice with local agronomists considering market, water and seed availability.</div>
+      </div></div>`;
+  }
+})();
+</script>
+{% endblock %}

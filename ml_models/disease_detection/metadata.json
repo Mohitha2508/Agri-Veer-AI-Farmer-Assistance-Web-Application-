@@ -1,0 +1,378 @@
+{
+  "architecture": "MobileNetV2 (ImageNet-pretrained, torchvision) + Dropout + Linear head",
+  "framework": "PyTorch 2.11.0+cpu",
+  "version": "202611281302",
+  "trained_at": "2026-11-28T13:02:09.143623+00:00",
+  "device": "cpu",
+  "classes": [
+    "Potato___Early_blight",
+    "Potato___healthy",
+    "Potato___Late_blight",
+    "Rice___Bacterial_blight",
+    "Rice___Brown_spot",
+    "Rice___Leaf_blast",
+    "Tomato___Early_blight",
+    "Tomato___healthy",
+    "Tomato___Late_blight",
+    "Tomato___Leaf_Mold"
+  ],
+  "input": {
+    "size": 224,
+    "resize": 256,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "dataset": {
+    "path": "D:\\AgriVeer\\datasets\\disease\\images",
+    "images": 4652,
+    "rejected_images": 0,
+    "per_class": {
+      "Potato___Early_blight": 500,
+      "Potato___healthy": 152,
+      "Potato___Late_blight": 500,
+      "Rice___Bacterial_blight": 500,
+      "Rice___Brown_spot": 500,
+      "Rice___Leaf_blast": 500,
+      "Tomato___Early_blight": 500,
+      "Tomato___healthy": 500,
+      "Tomato___Late_blight": 500,
+      "Tomato___Leaf_Mold": 500
+    },
+    "split": {
+      "train": 3256,
+      "valid": 698,
+      "test": 698
+    },
+    "sources": [
+      "PlantVillage (tomato, potato; CC BY-SA 3.0)",
+      "Rice leaf disease images, Project-AgML/rice_leaf_disease_classification_india (CC BY 4.0)"
+    ]
+  },
+  "training": {
+    "epochs_head": 4,
+    "epochs_finetune": 10,
+    "batch_size": 32,
+    "history": [
+      {
+        "phase": "head",
+        "epoch": 1,
+        "train_loss": 1.3965,
+        "train_acc": 0.6726,
+        "valid_loss": 0.9485,
+        "valid_acc": 0.8324,
+        "seconds": 50.3
+      },
+      {
+        "phase": "head",
+        "epoch": 2,
+        "train_loss": 0.8806,
+        "train_acc": 0.8246,
+        "valid_loss": 0.7969,
+        "valid_acc": 0.8481,
+        "seconds": 30.5
+      },
+      {
+        "phase": "head",
+        "epoch": 3,
+        "train_loss": 0.7821,
+        "train_acc": 0.8557,
+        "valid_loss": 0.7369,
+        "valid_acc": 0.8725,
+        "seconds": 30.3
+      },
+      {
+        "phase": "head",
+        "epoch": 4,
+        "train_loss": 0.7656,
+        "train_acc": 0.8615,
+        "valid_loss": 0.7259,
+        "valid_acc": 0.8739,
+        "seconds": 30.8
+      },
+      {
+        "phase": "finetune",
+        "epoch": 1,
+        "train_loss": 0.6532,
+        "train_acc": 0.89,
+        "valid_loss": 0.5492,
+        "valid_acc": 0.9484,
+        "seconds": 36.9
+      },
+      {
+        "phase": "finetune",
+        "epoch": 2,
+        "train_loss": 0.5582,
+        "train_acc": 0.926,
+        "valid_loss": 0.4888,
+        "valid_acc": 0.9613,
+        "seconds": 37.5
+      },
+      {
+        "phase": "finetune",
+        "epoch": 3,
+        "train_loss": 0.5097,
+        "train_acc": 0.9499,
+        "valid_loss": 0.4664,
+        "valid_acc": 0.967,
+        "seconds": 37.7
+      },
+      {
+        "phase": "finetune",
+        "epoch": 4,
+        "train_loss": 0.4877,
+        "train_acc": 0.9588,
+        "valid_loss": 0.4601,
+        "valid_acc": 0.957,
+        "seconds": 37.1
+      },
+      {
+        "phase": "finetune",
+        "epoch": 5,
+        "train_loss": 0.4769,
+        "train_acc": 0.957,
+        "valid_loss": 0.4434,
+        "valid_acc": 0.9685,
+        "seconds": 37.2
+      },
+      {
+        "phase": "finetune",
+        "epoch": 6,
+        "train_loss": 0.4601,
+        "train_acc": 0.9678,
+        "valid_loss": 0.4441,
+        "valid_acc": 0.9699,
+        "seconds": 45.5
+      },
+      {
+        "phase": "finetune",
+        "epoch": 7,
+        "train_loss": 0.4474,
+        "train_acc": 0.9702,
+        "valid_loss": 0.4304,
+        "valid_acc": 0.9799,
+        "seconds": 47.2
+      },
+      {
+        "phase": "finetune",
+        "epoch": 8,
+        "train_loss": 0.4397,
+        "train_acc": 0.9748,
+        "valid_loss": 0.432,
+        "valid_acc": 0.9771,
+        "seconds": 45.3
+      },
+      {
+        "phase": "finetune",
+        "epoch": 9,
+        "train_loss": 0.4363,
+        "train_acc": 0.9788,
+        "valid_loss": 0.4326,
+        "valid_acc": 0.9742,
+        "seconds": 44.9
+      }
+    ],
+    "best_valid_acc": 0.9799,
+    "seconds": 525.6,
+    "class_weighted_loss": true
+  },
+  "test_metrics": {
+    "accuracy": 0.9642,
+    "f1_macro": 0.964,
+    "per_class": {
+      "Potato___Early_blight": {
+        "precision": 0.9615,
+        "recall": 1.0,
+        "f1-score": 0.9804,
+        "support": 75.0
+      },
+      "Potato___healthy": {
+        "precision": 0.92,
+        "recall": 1.0,
+        "f1-score": 0.9583,
+        "support": 23.0
+      },
+      "Potato___Late_blight": {
+        "precision": 1.0,
+        "recall": 0.92,
+        "f1-score": 0.9583,
+        "support": 75.0
+      },
+      "Rice___Bacterial_blight": {
+        "precision": 1.0,
+        "recall": 0.9733,
+        "f1-score": 0.9865,
+        "support": 75.0
+      },
+      "Rice___Brown_spot": {
+        "precision": 0.9868,
+        "recall": 1.0,
+        "f1-score": 0.9934,
+        "support": 75.0
+      },
+      "Rice___Leaf_blast": {
+        "precision": 0.9737,
+        "recall": 0.9867,
+        "f1-score": 0.9801,
+        "support": 75.0
+      },
+      "Tomato___Early_blight": {
+        "precision": 0.9844,
+        "recall": 0.84,
+        "f1-score": 0.9065,
+        "support": 75.0
+      },
+      "Tomato___healthy": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1-score": 1.0,
+        "support": 75.0
+      },
+      "Tomato___Late_blight": {
+        "precision": 0.8242,
+        "recall": 1.0,
+        "f1-score": 0.9036,
+        "support": 75.0
+      },
+      "Tomato___Leaf_Mold": {
+        "precision": 1.0,
+        "recall": 0.9467,
+        "f1-score": 0.9726,
+        "support": 75.0
+      }
+    }
+  },
+  "confusion_matrix": [
+    [
+      75,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      23,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      1,
+      2,
+      69,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      73,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      75,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      1,
+      74,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      0,
+      0,
+      0,
+      0,
+      0,
+      63,
+      0,
+      10,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      75,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      75,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      3,
+      71
+    ]
+  ],
+  "environment": {
+    "python": "3.13.2"
+  },
+  "limitations": "Images are mostly lab-style single-leaf photos (PlantVillage); accuracy on field photos with complex backgrounds is expected to be lower. No healthy rice class is included."
+}

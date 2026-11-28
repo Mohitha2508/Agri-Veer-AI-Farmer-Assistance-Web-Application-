@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block topbar_title %}Reports{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Farm reports</h1><p>Generate downloadable PDF reports from your saved analyses.</p></div>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-file-earmark-plus"></i>New report</div>
+      <form method="post" action="{% url 'reports:create' %}">
+        {% csrf_token %}
+        <div class="mb-3"><label class="form-label" for="title">Title</label><input class="form-control" id="title" name="title" maxlength="150" placeholder="e.g. Kharif season plan"></div>
+        {% for key, label, items in sections %}
+        <div class="mb-3"><label class="form-label" for="sel_{{ key }}">{{ label }}</label>
+          <select class="form-select" name="{{ key }}_id" id="sel_{{ key }}">
+            {% if items %}<option value="latest">Latest saved</option>{% endif %}
+            <option value="none" {% if not items %}selected{% endif %}>Do not include</option>
+            {% for o in items %}<option value="{{ o.id }}">{{ o.created_at|date:"d M Y H:i" }} – {{ o }}</option>{% endfor %}
+          </select></div>
+        {% endfor %}
+        <div class="mb-3"><label class="form-label" for="notes">Notes</label><textarea class="form-control" id="notes" name="notes" rows="2" maxlength="2000"></textarea></div>
+        <button class="btn btn-primary w-100"><i class="bi bi-filetype-pdf me-1"></i>Generate PDF</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-folder2-open"></i>Saved reports</div>
+      {% for r in reports %}
+      <div class="activity-item align-items-center">
+        <div class="activity-icon"><i class="bi bi-file-earmark-pdf"></i></div>
+        <div class="flex-grow-1"><div class="fw-semibold">{{ r.title }}</div><div class="small text-muted">{{ r.created_at|date:"d M Y, H:i" }} · includes {{ r.includes|length }} section(s)</div></div>
+        <a href="{% url 'reports:download' r.id %}" class="btn btn-sm btn-primary"><i class="bi bi-download"></i></a>
+        <form method="post" action="{% url 'reports:delete' r.id %}" onsubmit="return confirm('Delete this report?')">{% csrf_token %}<button class="btn btn-sm btn-link text-danger" aria-label="Delete"><i class="bi bi-trash"></i></button></form>
+      </div>
+      {% empty %}<div class="empty-state"><i class="bi bi-file-earmark"></i>No reports yet.</div>{% endfor %}
+    </div></div>
+  </div>
+</div>
+{% endblock %}

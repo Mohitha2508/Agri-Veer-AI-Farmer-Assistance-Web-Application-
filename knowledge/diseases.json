@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "description": "General, non-prescriptive disease information shown with model predictions. Summarised from public extension literature (e.g. ICAR/NCIPM, TNAU Agritech Portal, university extension services, CABI). No chemical doses are given: farmers must follow locally approved recommendations from their Krishi Vigyan Kendra (KVK) or agriculture department.",
+    "disclaimer": "This AI result is advisory only. Confirm the diagnosis with a qualified agricultural expert or your local KVK before applying any treatment."
+  },
+  "Tomato___healthy": {
+    "display_name": "Healthy tomato leaf",
+    "crop": "Tomato",
+    "pathogen": null,
+    "is_healthy": true,
+    "symptoms": ["No visible disease symptoms detected on the leaf."],
+    "prevention": ["Keep monitoring the crop weekly, especially after rain or humid spells.", "Maintain balanced nutrition and good field sanitation.", "Use disease-free seedlings and practise crop rotation."],
+    "management": ["No disease management needed. Continue regular crop care."]
+  },
+  "Tomato___Early_blight": {
+    "display_name": "Tomato early blight",
+    "crop": "Tomato",
+    "pathogen": "Fungus – Alternaria solani",
+    "is_healthy": false,
+    "symptoms": ["Dark brown spots with concentric rings (target-board pattern), usually on older, lower leaves first.", "Yellowing of tissue around the spots; affected leaves may dry and drop.", "Dark lesions can also appear on stems and near the fruit stalk end."],
+    "prevention": ["Rotate with non-solanaceous crops for 2-3 years.", "Use healthy seed / seedlings and resistant or tolerant varieties where available.", "Avoid overhead irrigation; water at the base and early in the day.", "Mulch and stake plants to reduce soil splash onto leaves.", "Remove and destroy crop debris after harvest."],
+    "management": ["Remove badly infected lower leaves to slow spread.", "Improve air circulation through proper spacing and pruning.", "If disease pressure is high, use a fungicide approved for tomato in your region, exactly as per the label and local KVK advice."]
+  },
+  "Tomato___Late_blight": {
+    "display_name": "Tomato late blight",
+    "crop": "Tomato",
+    "pathogen": "Oomycete – Phytophthora infestans",
+    "is_healthy": false,
+    "symptoms": ["Large, irregular, water-soaked grey-green to brown patches on leaves.", "White, fuzzy growth on the underside of leaves in humid conditions.", "Firm brown greasy-looking patches on fruits; rapid collapse of foliage in cool, wet weather."],
+    "prevention": ["Plant resistant varieties where available and use healthy transplants.", "Avoid planting near potato fields with late blight history.", "Ensure good drainage and spacing; avoid prolonged leaf wetness.", "Monitor closely during cool (15-25 °C), humid, rainy periods."],
+    "management": ["Act quickly: late blight spreads very fast in favourable weather.", "Remove and destroy infected plants or parts (do not compost).", "Use an approved fungicide programme as advised by your local agriculture officer; follow label directions strictly."]
+  },
+  "Tomato___Leaf_Mold": {
+    "display_name": "Tomato leaf mould",
+    "crop": "Tomato",
+    "pathogen": "Fungus – Passalora fulva (Fulvia fulva)",
+    "is_healthy": false,
+    "symptoms": ["Pale green to yellow spots on the upper leaf surface.", "Olive-green to brown velvety mould on the underside of the leaf below the spots.", "Leaves curl, wither and drop; common in humid greenhouses/polyhouses."],
+    "prevention": ["Keep relative humidity low by ventilation, especially in protected cultivation.", "Avoid wetting foliage; use drip irrigation.", "Use resistant varieties and maintain plant spacing.", "Sanitise structures and remove crop residues between seasons."],
+    "management": ["Remove infected leaves and improve ventilation.", "Consult local experts for approved fungicide options if the disease spreads."]
+  },
+  "Potato___healthy": {
+    "display_name": "Healthy potato leaf",
+    "crop": "Potato",
+    "pathogen": null,
+    "is_healthy": true,
+    "symptoms": ["No visible disease symptoms detected on the leaf."],
+    "prevention": ["Use certified disease-free seed tubers.", "Monitor regularly during cool, humid weather when blights are common.", "Follow crop rotation and field sanitation."],
+    "management": ["No disease management needed. Continue regular crop care."]
+  },
+  "Potato___Early_blight": {
+    "display_name": "Potato early blight",
+    "crop": "Potato",
+    "pathogen": "Fungus – Alternaria solani",
+    "is_healthy": false,
+    "symptoms": ["Small dark brown spots with concentric rings on older leaves.", "Spots enlarge and may be surrounded by yellow halos; leaves dry up.", "Shallow, dark, sunken lesions may appear on tubers."],
+    "prevention": ["Use certified seed and rotate crops (avoid tomato/brinjal/chilli before potato).", "Maintain adequate, balanced plant nutrition – stressed plants are more susceptible.", "Remove volunteer plants and crop debris."],
+    "management": ["Remove severely affected leaves.", "Where needed, use a fungicide recommended for potato in your area, following the label and expert advice."]
+  },
+  "Potato___Late_blight": {
+    "display_name": "Potato late blight",
+    "crop": "Potato",
+    "pathogen": "Oomycete – Phytophthora infestans",
+    "is_healthy": false,
+    "symptoms": ["Water-soaked, pale to dark brown lesions, often starting at leaf tips and margins.", "White mildew growth on the leaf underside in humid mornings.", "Reddish-brown dry rot under the skin of infected tubers."],
+    "prevention": ["Plant certified, disease-free seed tubers and resistant varieties.", "Earth up (hill) properly to protect tubers.", "Follow local late-blight forecasting / advisories during cool, foggy, wet weather.", "Destroy cull piles and volunteer potato plants."],
+    "management": ["Remove and destroy infected haulms; consider haulm cutting before harvest if infection is heavy.", "Use approved fungicides only as advised by the agriculture department and as per the label.", "Harvest in dry weather and store only healthy tubers."]
+  },
+  "Rice___Leaf_blast": {
+    "display_name": "Rice leaf blast",
+    "crop": "Rice",
+    "pathogen": "Fungus – Magnaporthe oryzae (Pyricularia oryzae)",
+    "is_healthy": false,
+    "symptoms": ["Spindle- or diamond-shaped spots with grey/white centres and brown margins on leaves.", "Lesions merge and kill leaves under severe infection.", "Can also attack nodes and the neck of the panicle (neck blast), causing empty grains."],
+    "prevention": ["Grow blast-resistant varieties recommended for your region.", "Avoid excess nitrogen; apply nitrogen in split doses.", "Use healthy seed and maintain proper spacing.", "Remove grassy weeds and infected stubble."],
+    "management": ["Avoid further nitrogen top-dressing when blast is active.", "Keep the field flooded where possible, as drought stress increases blast.", "Consult your KVK for approved fungicide options and timing if the disease is spreading."]
+  },
+  "Rice___Brown_spot": {
+    "display_name": "Rice brown spot",
+    "crop": "Rice",
+    "pathogen": "Fungus – Bipolaris oryzae (Cochliobolus miyabeanus)",
+    "is_healthy": false,
+    "symptoms": ["Small oval to circular brown spots, often with a grey centre and yellow halo.", "Many spots on leaves give a 'scorched' appearance in severe cases.", "Dark spots on glumes and discoloured grains."],
+    "prevention": ["Correct soil nutrient deficiencies (brown spot is common in nutrient-poor soils).", "Use clean, treated seed from a reliable source.", "Maintain proper water management and avoid crop stress."],
+    "management": ["Improve crop nutrition based on a soil test.", "Seek local expert advice on approved seed treatment and fungicide options."]
+  },
+  "Rice___Bacterial_blight": {
+    "display_name": "Rice bacterial leaf blight",
+    "crop": "Rice",
+    "pathogen": "Bacterium – Xanthomonas oryzae pv. oryzae",
+    "is_healthy": false,
+    "symptoms": ["Water-soaked yellowish stripes starting at leaf tips or margins.", "Lesions turn yellow to white and extend down the leaf with wavy margins.", "Milky bacterial ooze droplets may be seen on young lesions in the morning."],
+    "prevention": ["Grow resistant varieties recommended for your area.", "Avoid excess nitrogen and maintain balanced fertilisation.", "Avoid clipping seedling tips at transplanting; keep bunds and channels clean.", "Drain fields periodically where practical and avoid flow of water from infected fields."],
+    "management": ["Remove infected stubble and weeds that host the bacterium.", "Contact your local agriculture officer for approved management practices; bacterial diseases respond poorly to fungicides."]
+  }
+}

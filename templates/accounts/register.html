@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block public_content %}
+<div class="auth-wrap">
+  <div class="auth-card wide">
+    <div class="av-card"><div class="av-card-body p-4 p-md-5">
+      <h1 class="h3 mb-1">Create your farmer account</h1>
+      <p class="text-muted mb-4">Free, private and ready in a minute.</p>
+      {% if form.non_field_errors %}<div class="alert alert-danger rounded-3 py-2">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>{% endif %}
+      <form method="post" novalidate id="registerForm">
+        {% csrf_token %}
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="id_full_name">Full name</label>
+            <input name="full_name" id="id_full_name" class="form-control {% if form.full_name.errors %}is-invalid{% endif %}" value="{{ form.full_name.value|default:'' }}" required maxlength="150" autocomplete="name">
+            {% for e in form.full_name.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="id_email">Email</label>
+            <input type="email" name="email" id="id_email" class="form-control {% if form.email.errors %}is-invalid{% endif %}" value="{{ form.email.value|default:'' }}" required autocomplete="email">
+            {% for e in form.email.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="id_phone">Phone <span class="text-muted fw-normal">(optional)</span></label>
+            <input name="phone" id="id_phone" class="form-control" value="{{ form.phone.value|default:'' }}" maxlength="20" autocomplete="tel">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="id_location">Village / district <span class="text-muted fw-normal">(optional)</span></label>
+            <input name="location" id="id_location" class="form-control" value="{{ form.location.value|default:'' }}" maxlength="120">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="id_password1">Password</label>
+            <input type="password" name="password1" id="id_password1" class="form-control {% if form.password1.errors %}is-invalid{% endif %}" required minlength="8" autocomplete="new-password">
+            {% for e in form.password1.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            <div class="form-text">At least 8 characters, not too common, not only numbers.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="id_password2">Confirm password</label>
+            <input type="password" name="password2" id="id_password2" class="form-control {% if form.password2.errors %}is-invalid{% endif %}" required autocomplete="new-password">
+            {% for e in form.password2.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+            <div class="invalid-feedback" id="pwMismatch" style="display:none">Passwords do not match.</div>
+          </div>
+        </div>
+        <button class="btn btn-primary w-100 mt-4">Create account</button>
+      </form>
+      <p class="text-center small mt-4 mb-0">Already registered? <a href="{% url 'accounts:login' %}" class="fw-semibold">Log in</a></p>
+    </div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("registerForm").addEventListener("submit", e => {
+    const p1 = document.getElementById("id_password1"), p2 = document.getElementById("id_password2");
+    const mm = document.getElementById("pwMismatch");
+    if (p1.value !== p2.value) { e.preventDefault(); p2.classList.add("is-invalid"); mm.style.display = "block"; }
+  });
+</script>
+{% endblock %}

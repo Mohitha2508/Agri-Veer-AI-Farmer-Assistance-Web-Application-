@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Disease detection{% endblock %}
+{% block topbar_title %}Plant disease detection{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Plant disease detection</h1><p>Upload a clear photo of a single leaf. The deep learning model identifies supported diseases.</p></div>
+{% if not meta %}
+<div class="notice-missing mb-4"><i class="bi bi-exclamation-triangle me-2"></i>Disease detection weights are not available on this server. Download the dataset and run <code>python scripts/train_disease_model.py</code>. No disease results are shown without trained weights.</div>
+{% endif %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-camera"></i>Leaf image</div>
+      <form id="diseaseForm">
+        <label class="dropzone d-block" id="dropzone" for="leafInput">
+          <i class="bi bi-cloud-arrow-up"></i>
+          <div class="fw-semibold mt-2">Drop a leaf photo here or click to browse</div>
+          <div class="small text-muted">JPEG, PNG or WEBP · max {{ max_mb|floatformat:0 }} MB</div>
+          <input type="file" id="leafInput" name="image" accept="image/jpeg,image/png,image/webp" class="d-none">
+        </label>
+        <div id="previewWrap" class="mt-3 d-none"><img id="preview" class="preview-img border" alt="Selected leaf preview"><div class="small text-muted mt-1" id="fileInfo"></div></div>
+        <button class="btn btn-primary w-100 mt-3" id="analyzeBtn" disabled><i class="bi bi-search me-1"></i>Analyze leaf</button>
+      </form>
+      <div class="small text-muted mt-3"><b>Tips:</b> photograph one leaf in daylight against a plain background, fill the frame, and avoid blur.</div>
+    </div></div>
+    {% if meta %}
+    <div class="av-card mt-4"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-cpu"></i>Model information</div>
+      <div class="small">
+        <div class="d-flex justify-content-between"><span>Architecture</span><b>MobileNetV2 (transfer learning)</b></div>
+        <div class="d-flex justify-content-between"><span>Test accuracy</span><b>{% widthratio meta.test_metrics.accuracy 1 100 %}%</b></div>
+        <div class="d-flex justify-content-between"><span>Test macro-F1</span><b>{{ meta.test_metrics.f1_macro }}</b></div>
+        <div class="d-flex justify-content-between"><span>Test images</span><b>{{ meta.dataset.split.test }}</b></div>
+        <div class="mt-2 text-muted">Supported classes:</div>
+        <div class="mt-1">{% for c in classes %}<span class="badge-soft d-inline-block mb-1 me-1">{{ c }}</span>{% endfor %}</div>
+        <div class="text-muted mt-2">{{ meta.limitations }}</div>
+      </div>
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-7">
+    <div id="diseaseResult"><div class="av-card"><div class="empty-state"><i class="bi bi-flower2"></i>Analysis results will appear here.</div></div></div>
+    {% if recent %}
+    <div class="av-card mt-4"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-clock-history"></i>Recent scans</div>
+      <div class="row g-3">{% for r in recent %}
+        <div class="col-6 col-md-3"><a href="{% url 'farmers:history_detail' 'disease' r.id %}" class="text-reset">
+          <img src="{% url 'disease:image' r.id %}" class="preview-img border" style="height:110px;object-fit:cover" alt="Leaf scan {{ r.id }}" loading="lazy">
+          <div class="small fw-semibold mt-1 text-truncate">{{ r.display_name }}</div><div class="small text-muted">{% widthratio r.confidence 1 100 %}%</div></a></div>
+      {% endfor %}</div>
+    </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const MAX = {{ max_mb }} * 1024 * 1024;
+  const input = document.getElementById("leafInput"), dz = document.getElementById("dropzone"), btn = document.getElementById("analyzeBtn");
+  const out = document.getElementById("diseaseResult"), form = document.getElementById("diseaseForm");
+  const modelReady = {{ meta|yesno:"true,false" }};
+  let file = null;
+  function pick(f) {
+    if (!f) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) return AV.toast("Please choose a JPEG, PNG or WEBP image.", "warning");
+    if (f.size > MAX) return AV.toast("Image is larger than {{ max_mb|floatformat:0 }} MB.", "warning");
+    file = f;
+    document.getElementById("preview").src = URL.createObjectURL(f);
+    document.getElementById("fileInfo").textContent = f.name + " · " + (f.size / 1024).toFixed(0) + " KB";
+    document.getElementById("previewWrap").classList.remove("d-none");
+    btn.disabled = !modelReady;
+  }
+  input.addEventListener("change", () => pick(input.files[0]));
+  ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag"); }));
+  ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag"); }));
+  dz.addEventListener("drop", e => pick(e.dataTransfer.files[0]));
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (!file) return;
+    const fd = new FormData(); fd.append("image", file);
+    AV.setLoading(btn, true, "Analyzing leaf...");
+    try { const r = await AV.api("/api/disease/predict/", { method: "POST", form: fd }); render(r.data); }
+    catch (err) { AV.errorBox(out, err.message); }
+    finally { AV.setLoading(btn, false); }
+  });
+  function list(items) { return "<ul class='list-check small ps-3 mb-0'>" + items.map(x => "<li>" + AV.esc(x) + "</li>").join("") + "</ul>"; }
+  function render(d) {
+    const e = AV.esc;
+    const top = d.top_predictions.map(p => `<div class="d-flex align-items-center gap-2 small mb-1"><span class="flex-grow-1">${e(p.display_name)}</span><div class="progress" style="width:120px"><div class="progress-bar" style="width:${(p.probability * 100).toFixed(1)}%"></div></div><span style="width:48px" class="text-end">${AV.fmt.pct(p.probability, 1)}</span></div>`).join("");
+    const unc = d.is_uncertain ? `<div class="disclaimer mt-3"><i class="bi bi-exclamation-triangle me-1"></i>${e(d.uncertainty_message)}</div>` : "";
+    out.innerHTML = `
+      <div class="av-card mb-4"><div class="av-card-body">
+        <div class="result-hero">
+          <div class="d-flex flex-wrap justify-content-between gap-3 align-items-start">
+            <div><div class="small text-muted">Predicted ${d.is_healthy ? "status" : "disease"}</div>
+              <div class="result-crop" style="text-transform:none">${e(d.display_name)}</div>
+              ${d.pathogen ? `<div class="small text-muted">${e(d.pathogen)}</div>` : ""}</div>
+            <div class="text-end"><div class="small text-muted">Confidence</div><div class="fs-3 fw-bold ${d.is_uncertain ? "text-warning" : "text-success"}">${AV.fmt.pct(d.confidence, 1)}</div></div>
+          </div>
+          <div class="progress mt-2"><div class="progress-bar" style="width:${(d.confidence * 100).toFixed(1)}%"></div></div>
+          ${unc}
+        </div>
+        <div class="mt-3"><div class="fw-semibold small mb-2">Top predictions</div>${top}</div>
+      </div></div>
+      <div class="row g-4">
+        <div class="col-md-4"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-eye"></i>Symptoms</div>${list(d.symptoms)}</div></div></div>
+        <div class="col-md-4"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-shield-check"></i>Prevention</div>${list(d.prevention)}</div></div></div>
+        <div class="col-md-4"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-tools"></i>Management</div>${list(d.management)}</div></div></div>
+      </div>
+      <div class="disclaimer mt-4"><i class="bi bi-info-circle me-1"></i>${e(d.disclaimer)} The model only knows ${d.supported_classes.length} classes: ${e(d.supported_classes.join(", "))}.</div>`;
+  }
+})();
+</script>
+{% endblock %}

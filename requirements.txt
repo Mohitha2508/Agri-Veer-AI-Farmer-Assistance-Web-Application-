@@ -1,0 +1,32 @@
+# Versions verified on Python 3.13 / Windows 11 for this project.
+Django==4.2.7
+djangorestframework==3.14.0
+django-filter==23.5
+drf-spectacular>=0.27,<0.30
+python-dotenv>=1.0
+requests==2.31.0
+Pillow==11.2.1
+
+# Machine learning
+numpy==2.2.3
+pandas==2.3.0
+scikit-learn==1.7.0
+xgboost==3.0.2
+joblib>=1.4
+pyarrow>=15  # reading the rice parquet during dataset download
+
+# Deep learning (CPU wheels; for an NVIDIA GPU install the CUDA build from pytorch.org)
+torch==2.11.0
+torchvision==0.26.0
+
+# Reports / charts
+reportlab==4.4.4
+matplotlib==3.10.3
+
+# PostgreSQL driver (optional – only needed when POSTGRES_DB is set)
+psycopg[binary]>=3.1
+
+# Testing
+pytest==8.3.4
+pytest-django>=4.8
+pytest-cov==6.0.0

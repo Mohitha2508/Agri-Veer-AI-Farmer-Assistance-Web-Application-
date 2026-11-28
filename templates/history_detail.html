@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ t.label }}{% endblock %}
+{% block topbar_title %}Farming history{% endblock %}
+{% block content %}
+<a href="{% url 'farmers:history' %}" class="small fw-semibold"><i class="bi bi-arrow-left"></i> Back to history</a>
+<div class="page-header mt-2"><h1><i class="bi {{ t.icon }} text-success me-2"></i>{{ t.label }}</h1><p>Saved {{ obj.created_at|date:"d M Y, H:i" }}</p></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="av-card"><div class="av-card-body">
+      {% if rtype == "crop" %}
+        <div class="result-hero mb-3"><div class="small text-muted">Recommended crop</div><div class="result-crop">{{ obj.recommended_crop }}</div><div class="small">Model probability {% widthratio obj.confidence 1 100 %}% · {{ obj.model_name }} v{{ obj.model_version }}</div></div>
+        <table class="table table-av table-sm"><tbody>
+          <tr><th>Nitrogen</th><td>{{ obj.nitrogen }}</td><th>Phosphorus</th><td>{{ obj.phosphorus }}</td><th>Potassium</th><td>{{ obj.potassium }}</td></tr>
+          <tr><th>pH</th><td>{{ obj.ph }}</td><th>Temperature</th><td>{{ obj.temperature }} °C</td><th>Humidity</th><td>{{ obj.humidity }} %</td></tr>
+          <tr><th>Rainfall</th><td>{{ obj.rainfall }} mm</td><th>Soil type</th><td colspan="3">{{ obj.soil_type|default:"—" }}</td></tr>
+        </tbody></table>
+        <div class="fw-semibold mb-1">Alternatives</div>
+        {% for a in obj.alternatives %}<span class="alt-pill">{{ a.crop }} <span class="text-muted">{% widthratio a.probability 1 100 %}%</span></span>{% empty %}<span class="text-muted small">None</span>{% endfor %}
+        <p class="mt-3">{{ obj.explanation.narrative }}</p>
+      {% elif rtype == "disease" %}
+        <div class="row g-3"><div class="col-md-5"><img src="{% url 'disease:image' obj.id %}" class="preview-img border" alt="Uploaded leaf"></div>
+        <div class="col-md-7"><div class="result-hero"><div class="small text-muted">Prediction</div><div class="fs-4 fw-bold text-success">{{ obj.display_name }}</div><div class="small">Confidence {% widthratio obj.confidence 1 100 %}%{% if obj.is_uncertain %} · <span class="text-warning">low confidence</span>{% endif %}</div></div>
+          <div class="mt-3 small">{% for p in obj.top_predictions %}<div class="d-flex justify-content-between"><span>{{ p.display_name }}</span><span>{% widthratio p.probability 1 100 %}%</span></div>{% endfor %}</div></div></div>
+      {% elif rtype == "price" %}
+        <div class="row g-3 mb-3">
+          <div class="col-md-4"><div class="av-surface p-3"><div class="small text-muted">Last actual ({{ obj.last_actual_date }})</div><div class="fs-5 fw-bold">Rs {{ obj.last_actual_price|floatformat:0 }}</div></div></div>
+          <div class="col-md-4"><div class="av-surface p-3"><div class="small text-muted">Predicted in {{ obj.horizon_weeks }} wk</div><div class="fs-5 fw-bold">Rs {{ obj.predicted_price|floatformat:0 }}</div></div></div>
+          <div class="col-md-4"><div class="av-surface p-3"><div class="small text-muted">Trend</div><div class="fs-5 fw-bold">{{ obj.trend }} ({{ obj.trend_pct|floatformat:1 }}%)</div></div></div>
+        </div>
+        <table class="table table-av table-sm"><thead><tr><th>Week</th><th>Predicted</th><th>80% range</th></tr></thead><tbody>{% for f in obj.forecast %}<tr><td>{{ f.week }}</td><td>Rs {{ f.price|floatformat:0 }}</td><td>Rs {{ f.lower|floatformat:0 }} – {{ f.upper|floatformat:0 }}</td></tr>{% endfor %}</tbody></table>
+        <div class="small text-muted">{{ obj.commodity }} @ {{ obj.market }} · model {{ obj.model_name }}. Forecasts are estimates, not guarantees.</div>
+      {% elif rtype == "fertilizer" %}
+        <p class="fw-semibold">{{ obj.result.summary }}</p>
+        <table class="table table-av table-sm"><thead><tr><th>Nutrient</th><th>Value</th><th>Status</th><th>Need</th></tr></thead><tbody>{% for a in obj.result.nutrient_assessment %}<tr><td>{{ a.nutrient|title }}</td><td>{{ a.value }} {{ a.unit }}</td><td>{{ a.status }}</td><td>{{ a.need }}</td></tr>{% endfor %}</tbody></table>
+        <ul class="small">{% for c in obj.result.fertilizer_categories %}<li><b>{{ c.category }}</b> ({{ c.priority }}) – {{ c.examples|join:", " }}</li>{% endfor %}</ul>
+      {% elif rtype == "irrigation" %}
+        <div class="result-hero mb-3"><span class="badge badge-priority-{{ obj.priority }}">{{ obj.priority|upper }} priority</span><div class="fs-5 fw-bold mt-2">{{ obj.result.recommendation }}</div></div>
+        <div class="small">Net irrigation {{ obj.net_irrigation_mm }} mm · soil moisture {{ obj.soil_moisture }}% · rain forecast {{ obj.rainfall_forecast_mm }} mm · {{ obj.temperature }} °C</div>
+        <ul class="small mt-2">{% for x in obj.result.explanation %}<li>{{ x }}</li>{% endfor %}</ul>
+      {% elif rtype == "weather" %}
+        <div class="small text-muted">{{ obj.location_name|default:"" }} ({{ obj.latitude }}, {{ obj.longitude }}) · fetched {{ obj.fetched_at|date:"d M Y H:i" }} from Open-Meteo</div>
+        <div class="fs-4 fw-bold mt-2">{{ obj.current.temperature_c }} °C · {{ obj.current.description }}</div>
+        <table class="table table-av table-sm mt-3"><thead><tr><th>Date</th><th>Max/Min</th><th>Rain</th><th>Wind</th></tr></thead><tbody>{% for d in obj.daily %}<tr><td>{{ d.date }}</td><td>{{ d.temp_max_c }}° / {{ d.temp_min_c }}°</td><td>{{ d.precipitation_mm }} mm</td><td>{{ d.wind_max_kmh }} km/h</td></tr>{% endfor %}</tbody></table>
+        {% for a in obj.alerts %}<div class="alert-item alert-{{ a.level }}-soft">{{ a.message }}</div>{% endfor %}
+      {% elif rtype == "report" %}
+        <p class="fw-semibold">{{ obj.title }}</p><p class="small">{{ obj.notes }}</p>
+        <a href="{% url 'reports:download' obj.id %}" class="btn btn-primary"><i class="bi bi-download me-1"></i>Download PDF</a>
+      {% endif %}
+    </div></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="av-card"><div class="av-card-body">
+      <div class="av-card-title"><i class="bi bi-gear"></i>Actions</div>
+      <a href="{% url 'reports:page' %}" class="btn btn-light-green w-100 mb-2"><i class="bi bi-file-earmark-pdf me-1"></i>Create a report</a>
+      <form method="post" action="{% url 'farmers:history_delete' rtype obj.id %}" onsubmit="return confirm('Delete this record permanently?')">{% csrf_token %}<button class="btn btn-outline-danger w-100"><i class="bi bi-trash me-1"></i>Delete record</button></form>
+      <div class="small text-muted mt-3">API: <code>/api/farmer/history/{{ rtype }}/{{ obj.id }}/</code></div>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Weather assistance{% endblock %}
+{% block topbar_title %}Weather assistance{% endblock %}
+{% block chartjs %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Weather-based farming assistance</h1><p>Live 7-day forecast from Open-Meteo with rain, heat, wind and disease-risk alerts.</p></div>
+<div class="av-card mb-4"><div class="av-card-body">
+  <div class="row g-3 align-items-end">
+    <div class="col-lg-5"><label class="form-label" for="placeQ">Search location</label>
+      <div class="input-group"><input class="form-control" id="placeQ" placeholder="e.g. Nashik, Maharashtra"><button class="btn btn-light-green" id="placeBtn" type="button"><i class="bi bi-search"></i></button></div>
+      <div id="placeResults" class="mt-2"></div></div>
+    <div class="col-6 col-lg-2"><label class="form-label" for="lat">Latitude</label><input type="number" step="any" class="form-control" id="lat" value="{{ profile.latitude|default_if_none:'' }}"></div>
+    <div class="col-6 col-lg-2"><label class="form-label" for="lon">Longitude</label><input type="number" step="any" class="form-control" id="lon" value="{{ profile.longitude|default_if_none:'' }}"></div>
+    <div class="col-lg-3 d-flex gap-2">
+      <button class="btn btn-primary flex-grow-1" id="wxBtn"><i class="bi bi-cloud-download me-1"></i>Get forecast</button>
+      <button class="btn btn-light-green" id="geoBtn" title="Use my location" type="button"><i class="bi bi-crosshair"></i></button>
+    </div>
+  </div>
+  <div class="form-check mt-2"><input class="form-check-input" type="checkbox" id="saveWx" checked><label class="form-check-label small" for="saveWx">Save this snapshot to my farming history</label></div>
+  <input type="hidden" id="locName" value="{{ profile.location_name }}">
+</div></div>
+<div id="wxResult"><div class="av-card"><div class="empty-state"><i class="bi bi-cloud-sun"></i>{% if profile.has_coordinates %}Loading your farm location…{% else %}Search a location or enter coordinates.{% endif %}</div></div></div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const lat = document.getElementById("lat"), lon = document.getElementById("lon"), out = document.getElementById("wxResult"), btn = document.getElementById("wxBtn");
+  const locName = document.getElementById("locName"), box = document.getElementById("placeResults");
+  const icon = c => c === 0 ? "sun" : c <= 3 ? "cloud-sun" : c <= 48 ? "cloud-fog" : c <= 67 ? "cloud-rain" : c <= 86 ? "cloud-snow" : "cloud-lightning-rain";
+  let chart;
+  document.getElementById("placeBtn").addEventListener("click", async () => {
+    const q = document.getElementById("placeQ").value.trim(); if (!q) return;
+    try {
+      const r = await AV.api("/api/weather/locations/?q=" + encodeURIComponent(q));
+      box.innerHTML = r.data.length ? r.data.map((p, i) => `<button class="suggestion" data-i="${i}" type="button">${AV.esc(p.name)}</button>`).join("") : '<span class="small text-muted">No places found.</span>';
+      box.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { const p = r.data[b.dataset.i]; lat.value = p.latitude; lon.value = p.longitude; locName.value = p.name; box.innerHTML = ""; fetchWx(); }));
+    } catch (e) { box.innerHTML = '<span class="small text-danger">' + AV.esc(e.message) + "</span>"; }
+  });
+  document.getElementById("geoBtn").addEventListener("click", () => navigator.geolocation && navigator.geolocation.getCurrentPosition(
+    p => { lat.value = p.coords.latitude.toFixed(4); lon.value = p.coords.longitude.toFixed(4); locName.value = "My location"; fetchWx(); },
+    () => AV.toast("Could not get your location.", "warning")));
+  btn.addEventListener("click", fetchWx);
+  async function fetchWx() {
+    if (lat.value === "" || lon.value === "") return AV.toast("Enter latitude and longitude or search a place.", "warning");
+    AV.setLoading(btn, true, "Fetching...");
+    const qs = new URLSearchParams({ lat: lat.value, lon: lon.value, location_name: locName.value || "", save: document.getElementById("saveWx").checked ? "1" : "0" });
+    try { const r = await AV.api("/api/weather/forecast/?" + qs); render(r.data); }
+    catch (e) { AV.errorBox(out, "Live weather is unavailable right now: " + e.message + " No weather data is shown rather than guessing."); }
+    finally { AV.setLoading(btn, false); }
+  }
+  function render(d) {
+    const e = AV.esc, c = d.current;
+    const alerts = d.alerts.length ? d.alerts.map(a => `<div class="alert-item alert-${e(a.level)}-soft"><i class="bi bi-exclamation-triangle"></i><div>${a.date ? "<b>" + e(AV.fmt.date(a.date)) + ":</b> " : ""}${e(a.message)}</div></div>`).join("") : '<div class="small text-muted">No weather alerts for the next 7 days.</div>';
+    const days = d.daily.map(x => `<div class="col-6 col-md-4 col-xl"><div class="wx-day"><div class="small fw-bold">${e(new Date(x.date).toLocaleDateString("en-IN", { weekday: "short", day: "numeric" }))}</div>
+      <i class="bi bi-${icon(x.weather_code)} d-block my-1"></i><div class="small">${e(x.description)}</div>
+      <div class="fw-semibold mt-1">${Math.round(x.temp_max_c)}° / ${Math.round(x.temp_min_c)}°</div>
+      <div class="small text-muted"><i class="bi bi-droplet"></i> ${e(x.precipitation_mm)} mm · ${x.rain_probability_pct ?? "—"}%</div>
+      <div class="small text-muted"><i class="bi bi-wind"></i> ${e(x.wind_max_kmh)} km/h</div></div></div>`).join("");
+    const tips = d.suggestions.map(t => `<li class="mb-2">${e(t)}</li>`).join("");
+    out.innerHTML = `
+      <div class="row g-4 mb-4">
+        <div class="col-lg-5"><div class="wx-now h-100">
+          <div class="small text-muted">${e(d.location_name || (d.latitude + ", " + d.longitude))} · ${e(d.timezone || "")}</div>
+          <div class="d-flex align-items-center gap-3 mt-2"><i class="bi bi-${icon(c.weather_code)}" style="font-size:3rem;color:#4f9bd9"></i><div><div class="wx-temp">${Math.round(c.temperature_c)}°C</div><div>${e(c.description)}</div></div></div>
+          <div class="row g-2 mt-3 small">
+            <div class="col-4"><div class="text-muted">Humidity</div><b>${e(c.humidity_pct)}%</b></div>
+            <div class="col-4"><div class="text-muted">Rain now</div><b>${e(c.precipitation_mm)} mm</b></div>
+            <div class="col-4"><div class="text-muted">Wind</div><b>${e(c.wind_kmh)} km/h</b></div>
+          </div>
+          <div class="small text-muted mt-3">Observed ${e(c.time)} · Source: ${e(d.source)}${d.cached ? " · cached" : ""}</div>
+        </div></div>
+        <div class="col-lg-7"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-bell"></i>Weather alerts</div>${alerts}</div></div></div>
+      </div>
+      <div class="row g-2 mb-4">${days}</div>
+      <div class="row g-4">
+        <div class="col-lg-7"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-bar-chart"></i>Rain & temperature outlook</div><div class="chart-box"><canvas id="wxChart"></canvas></div></div></div></div>
+        <div class="col-lg-5"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-lightbulb"></i>Farming suggestions</div><ul class="small ps-3 mb-0">${tips}</ul>
+          <a href="{% url 'irrigation:page' %}" class="btn btn-light-green btn-sm mt-3"><i class="bi bi-moisture me-1"></i>Plan irrigation with this forecast</a></div></div></div>
+      </div>`;
+    chart && chart.destroy();
+    chart = new Chart(document.getElementById("wxChart"), {
+      data: { labels: d.daily.map(x => new Date(x.date).toLocaleDateString("en-IN", { weekday: "short" })),
+        datasets: [
+          { type: "bar", label: "Rain (mm)", data: d.daily.map(x => x.precipitation_mm), backgroundColor: "#90caf9", borderRadius: 6, yAxisID: "y1" },
+          { type: "line", label: "Max °C", data: d.daily.map(x => x.temp_max_c), borderColor: "#e69a00", backgroundColor: "#e69a00", tension: .3, yAxisID: "y" },
+          { type: "line", label: "Min °C", data: d.daily.map(x => x.temp_min_c), borderColor: "#2e7d32", backgroundColor: "#2e7d32", tension: .3, yAxisID: "y" },
+        ] },
+      options: { maintainAspectRatio: false, scales: { y: { position: "left", title: { display: true, text: "°C" } }, y1: { position: "right", grid: { drawOnChartArea: false }, title: { display: true, text: "mm" }, beginAtZero: true } } },
+    });
+  }
+  if (lat.value !== "" && lon.value !== "") { document.getElementById("saveWx").checked = false; fetchWx().then(() => document.getElementById("saveWx").checked = true); }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Price forecasting{% endblock %}
+{% block topbar_title %}Crop price forecasting{% endblock %}
+{% block chartjs %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Market price forecasting</h1><p>Weekly mandi price forecasts from historical AGMARKNET data. Actual and predicted prices are shown separately.</p></div>
+{% if not meta %}
+<div class="notice-missing mb-4"><i class="bi bi-exclamation-triangle me-2"></i>The price forecasting model has not been trained yet. Run <code>python scripts/train_price_model.py</code>.</div>
+{% endif %}
+<div class="av-card mb-4"><div class="av-card-body">
+  <form id="priceForm" class="row g-3 align-items-end">
+    <div class="col-md-3"><label class="form-label" for="commodity">Crop / commodity</label><select class="form-select" id="commodity" name="commodity" required></select></div>
+    <div class="col-md-4"><label class="form-label" for="market">Market (mandi)</label><select class="form-select" id="market" name="market" required></select></div>
+    <div class="col-md-3"><label class="form-label" for="horizon">Forecast horizon</label>
+      <select class="form-select" id="horizon" name="horizon_weeks">
+        <option value="1">1 week</option><option value="2">2 weeks</option><option value="4" selected>4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option></select></div>
+    <div class="col-md-2"><button class="btn btn-primary w-100" id="priceBtn" {% if not meta %}disabled{% endif %}><i class="bi bi-graph-up me-1"></i>Forecast</button></div>
+  </form>
+  {% if meta %}<div class="small text-muted mt-2" id="dataNote">Data: {{ meta.data.source }} · {{ meta.data.first_week }} to {{ meta.data.last_week }} · Prices in Rs/quintal (modal).</div>{% endif %}
+</div></div>
+<div id="priceResult"><div class="av-card"><div class="empty-state"><i class="bi bi-bar-chart"></i>Choose a crop and market to see the forecast.</div></div></div>
+{% if meta %}
+<div class="av-card mt-4"><div class="av-card-body">
+  <div class="av-card-title"><i class="bi bi-cpu"></i>Model evaluation (time-based split)</div>
+  <div class="row g-4 small">
+    <div class="col-md-6">
+      <div class="mb-2">Selected: <b>{{ meta.model_name }}</b> by {{ meta.selection_metric }}.</div>
+      <table class="table table-av table-sm"><thead><tr><th>Model</th><th>Valid MAE 1-wk</th><th>Valid mean MAE 1–12 wk</th></tr></thead><tbody>
+        {% for name, r in meta.comparison.items %}<tr {% if name == meta.model_name %}class="fw-bold"{% endif %}><td>{{ name }}</td><td>{{ r.valid.mae|floatformat:1 }}</td><td>{{ r.valid_multi_horizon_mae|floatformat:1 }}</td></tr>{% endfor %}
+      </tbody></table>
+      <div class="text-muted">Train &lt; {{ meta.split.train_end_exclusive }} ≤ validation &lt; {{ meta.split.valid_end_exclusive }} ≤ test. MAE in Rs/quintal.</div>
+    </div>
+    <div class="col-md-6">
+      <table class="table table-av table-sm"><thead><tr><th>Test horizon</th><th>Model MAE</th><th>Naive MAE</th><th>80% range coverage</th></tr></thead><tbody>
+        {% for h, r in meta.test_by_horizon.items %}{% if h == "1" or h == "4" or h == "8" or h == "12" %}<tr><td>{{ h }} wk</td><td>{{ r.model.mae|floatformat:1 }}</td><td>{{ r.naive.mae|floatformat:1 }}</td><td>{% widthratio r.interval_80_coverage 1 100 %}%</td></tr>{% endif %}{% endfor %}
+      </tbody></table>
+      <div class="text-muted">Naive = “price stays at last week's level”. Market arrivals are not in the dataset, so they are not used as a feature.</div>
+    </div>
+  </div>
+</div></div>
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+  const com = document.getElementById("commodity"), mkt = document.getElementById("market"), form = document.getElementById("priceForm");
+  const out = document.getElementById("priceResult"), btn = document.getElementById("priceBtn");
+  let options = null, chart = null;
+  async function load() {
+    try {
+      const r = await AV.api("/api/price/options/");
+      options = r.data.commodities;
+      com.innerHTML = Object.keys(options).map(c => `<option>${AV.esc(c)}</option>`).join("");
+      const pref = "{{ user.profile.preferred_crop_list|join:',' }}".toLowerCase().split(",");
+      const match = Object.keys(options).find(c => pref.includes(c.toLowerCase()));
+      if (match) com.value = match;
+      fillMarkets();
+    } catch (e) { if (e.code !== "model_not_available") AV.errorBox(out, e.message); }
+  }
+  function fillMarkets() {
+    mkt.innerHTML = (options[com.value] || []).map(m => `<option value="${AV.esc(m.market)}">${AV.esc(m.market)} (${m.observed_weeks} wks, last ${AV.esc(m.last_week)})</option>`).join("");
+  }
+  com.addEventListener("change", fillMarkets);
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    AV.setLoading(btn, true, "Forecasting...");
+    try {
+      const r = await AV.api("/api/price/forecast/", { method: "POST", body: { commodity: com.value, market: mkt.value, horizon_weeks: Number(form.horizon_weeks.value) } });
+      render(r.data);
+    } catch (err) { AV.errorBox(out, err.message); }
+    finally { AV.setLoading(btn, false); }
+  });
+  function render(d) {
+    const e = AV.esc, n = AV.fmt.num;
+    const trendIcon = d.trend === "rising" ? "arrow-up-right" : d.trend === "falling" ? "arrow-down-right" : "arrow-right";
+    const trendCls = d.trend === "rising" ? "text-success" : d.trend === "falling" ? "text-danger" : "text-muted";
+    const warn = d.warnings.map(w => `<div class="disclaimer mb-2"><i class="bi bi-calendar-event me-1"></i>${e(w)}</div>`).join("");
+    const comp = d.market_comparison.map(m => `<tr class="${m.is_selected ? "fw-bold" : ""}"><td>${e(m.market)}${m.is_selected ? ' <span class="badge-soft">selected</span>' : ""}</td><td>Rs ${n(m.price)}</td><td class="text-muted">${e(m.week)}</td></tr>`).join("");
+    const rows = d.forecast.map(f => `<tr><td>${e(f.week)}</td><td>Rs ${n(f.price)}</td><td class="text-muted">Rs ${n(f.lower)} – ${n(f.upper)}</td></tr>`).join("");
+    out.innerHTML = `
+      ${warn}
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3"><div class="av-card stat-card"><div class="stat-icon green"><i class="bi bi-cash"></i></div><div><div class="stat-value">Rs ${n(d.last_actual.price)}</div><div class="stat-label">Last actual (wk of ${e(d.last_actual.week)})</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="av-card stat-card"><div class="stat-icon wheat"><i class="bi bi-magic"></i></div><div><div class="stat-value">Rs ${n(d.predicted_price)}</div><div class="stat-label">Predicted in ${d.horizon_weeks} wk</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="av-card stat-card"><div class="stat-icon earth"><i class="bi bi-${trendIcon}"></i></div><div><div class="stat-value ${trendCls}">${d.trend_pct > 0 ? "+" : ""}${d.trend_pct}%</div><div class="stat-label">Trend: ${e(d.trend)}</div></div></div></div>
+        <div class="col-6 col-lg-3"><div class="av-card stat-card"><div class="stat-icon sky"><i class="bi bi-calendar3"></i></div><div><div class="stat-value">${d.year_on_year_change_pct === null ? "—" : (d.year_on_year_change_pct > 0 ? "+" : "") + d.year_on_year_change_pct + "%"}</div><div class="stat-label">Year-on-year (actual)</div></div></div></div>
+      </div>
+      <div class="av-card mb-4"><div class="av-card-body">
+        <div class="av-card-title"><i class="bi bi-graph-up"></i>${e(d.commodity)} · ${e(d.market)} <span class="small text-muted fw-normal ms-2">Rs/quintal</span></div>
+        <div class="chart-box"><canvas id="priceChart"></canvas></div>
+        <div class="small text-muted mt-2">Solid green = actual weekly modal price (AGMARKNET). Dashed brown = model prediction. Shaded = ${e(d.interval_definition)} Test MAE at ${d.horizon_weeks} wk: Rs ${n(d.model.test_mae_this_horizon || 0)} (naive Rs ${n(d.model.naive_mae_this_horizon || 0)}); range coverage on test ${d.model.interval_80_coverage_on_test !== null ? AV.fmt.pct(d.model.interval_80_coverage_on_test) : "—"}.</div>
+      </div></div>
+      <div class="row g-4">
+        <div class="col-lg-6"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-table"></i>Forecast (predicted)</div>
+          <table class="table table-av table-sm"><thead><tr><th>Week starting</th><th>Predicted</th><th>80% range</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
+        <div class="col-lg-6"><div class="av-card h-100"><div class="av-card-body"><div class="av-card-title"><i class="bi bi-shop"></i>Market comparison (latest actual)</div>
+          <table class="table table-av table-sm"><thead><tr><th>Market</th><th>Modal price</th><th>Week</th></tr></thead><tbody>${comp}</tbody></table>
+          <div class="chart-box sm mt-3"><canvas id="seasonChart"></canvas></div></div></div></div>
+      </div>
+      <div class="disclaimer mt-4"><i class="bi bi-info-circle me-1"></i>${e(d.disclaimer)}</div>`;
+    drawCharts(d);
+  }
+  function drawCharts(d) {
+    const hist = d.history.map(h => ({ x: h.week, y: h.price }));
+    const last = d.history[d.history.length - 1];
+    const pred = [{ x: last.week, y: last.price }].concat(d.forecast.map(f => ({ x: f.week, y: f.price })));
+    const up = [{ x: last.week, y: last.price }].concat(d.forecast.map(f => ({ x: f.week, y: f.upper })));
+    const lo = [{ x: last.week, y: last.price }].concat(d.forecast.map(f => ({ x: f.week, y: f.lower })));
+    const labels = hist.map(h => h.x).concat(d.forecast.map(f => f.week));
+    const toSeries = pts => labels.map(l => { const p = pts.find(q => q.x === l); return p ? p.y : null; });
+    chart && chart.destroy();
+    chart = new Chart(document.getElementById("priceChart"), {
+      type: "line",
+      data: { labels, datasets: [
+        { label: "Actual price", data: toSeries(hist), borderColor: "#2e7d32", backgroundColor: "#2e7d32", pointRadius: 0, borderWidth: 2, tension: .2, spanGaps: true },
+        { label: "80% range (upper)", data: toSeries(up), borderColor: "rgba(141,110,99,0)", backgroundColor: "rgba(141,110,99,.18)", pointRadius: 0, fill: "+1" },
+        { label: "80% range (lower)", data: toSeries(lo), borderColor: "rgba(141,110,99,0)", pointRadius: 0, fill: false },
+        { label: "Predicted price", data: toSeries(pred), borderColor: "#8d6e63", backgroundColor: "#8d6e63", borderDash: [6, 4], pointRadius: 3, borderWidth: 2 },
+      ] },
+      options: { maintainAspectRatio: false, interaction: { mode: "index", intersect: false },
+        plugins: { legend: { labels: { filter: i => !i.text.includes("lower"), usePointStyle: true } },
+          tooltip: { callbacks: { label: c => c.raw === null ? null : `${c.dataset.label}: Rs ${AV.fmt.num(c.raw)}` } } },
+        scales: { x: { ticks: { maxTicksLimit: 10 } }, y: { title: { display: true, text: "Rs / quintal" } } } },
+    });
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    window._season && window._season.destroy();
+    window._season = new Chart(document.getElementById("seasonChart"), {
+      type: "bar", data: { labels: d.seasonal_profile.map(s => months[s.month - 1]),
+        datasets: [{ label: "Median actual price by month", data: d.seasonal_profile.map(s => s.median_price), backgroundColor: "#a5d6a7", borderRadius: 6 }] },
+      options: { maintainAspectRatio: false, plugins: { legend: { labels: { boxWidth: 12 } } } },
+    });
+  }
+  load();
+})();
+</script>
+{% endblock %}
